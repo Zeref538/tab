@@ -12,7 +12,7 @@ the TAB shape, and it does not care whether that text came out of a PDF or out o
 a photograph. So this module is mostly the bit in between — putting recognised
 boxes back into reading order.
 
-    pip install "tab-agent[ocr]"
+    pip install -e ".[ocr]"
     python -m tab.ocr path/to/receipt.jpg
 
 Optional on purpose. TAB ships with three dependencies and ADR 0007 argued that
@@ -57,7 +57,7 @@ def engine():
             except ImportError:
                 raise SystemExit(
                     'The OCR route needs one extra package:\n'
-                    '  pip install "tab-agent[ocr]"') from None
+                    '  pip install -e ".[ocr]"') from None
             _engine = RapidOCR()
     return _engine
 

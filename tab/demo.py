@@ -420,7 +420,7 @@ def warm_up() -> None:
         # engine - and killed the server on boot instead of degrading.
         print(f"  OCR is NOT available ({type(exc).__name__}: {exc}).")
         print("  PDFs carrying text still work; photographs will not.")
-        print('  Fix with:  pip install "tab-agent[ocr]"')
+        print('  Fix with:  pip install -e ".[ocr]"')
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000) -> None:

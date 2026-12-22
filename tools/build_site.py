@@ -42,13 +42,10 @@ RESULTS = ROOT / "results"
 OUT = ROOT / "docs" / "index.html"
 REPO = "https://github.com/Zeref538/tab"
 
-# Where the live demo is, once it has been deployed. Empty until then, and the
-# page renders no "try it" button while it is empty — a button promising a live
-# demo that answers 404 is worse than no button, and a URL typed in hopefully
-# before the deploy is exactly how that happens.
-#
-#   TAB_DEMO_URL=https://tab-demo.onrender.com python tools/build_site.py
-DEMO_URL = os.environ.get("TAB_DEMO_URL", "").rstrip("/")
+# Where the live demo is. A plain rebuild has to keep the "try it" button: an
+# empty default here once pointed it at the source code instead. Set it to "" to
+# build the page without a demo.
+DEMO_URL = os.environ.get("TAB_DEMO_URL", "https://tab-demo.onrender.com").rstrip("/")
 
 
 def record_replay() -> list[dict]:
