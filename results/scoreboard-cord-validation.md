@@ -6,9 +6,9 @@ too. Naming which one a figure uses is not a formality.
 
 | metric | wrong = total | wrong = any scored field |
 |---|---|---|
-| straight-through rate | 50.0% | 50.0% |
+| straight-through rate | 43.0% | 43.0% |
 | **silent error rate** | 1.0% | 15.0% |
-| escalation precision | 18.0% | 92.0% |
+| escalation precision | 15.8% | 80.7% |
 
 Under the product rules, which also require a merchant name and a date, straight-through is 0.0%: CORD labels neither field, so that column measures the corpus, not the system.
 

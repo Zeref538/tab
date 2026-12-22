@@ -59,48 +59,6 @@ def idr(total, lines, **over):
     return r
 
 
-def test_a_philippine_vat_breakdown_is_ignored_on_a_foreign_receipt():
-    """The reader put the tax line into "vatable sales" on an Indonesian receipt."""
-    r = idr(16500, [(1, 15000, 15000)], subtotal=15000, vat_amount=1500,
-            vatable_sales=1500)
-    assert verdict(run(r))[0] == "commit"
-    assert named(run(r))["vat_split"].status == "skip"
-    # A wrong total on the same receipt is still held back.
-    assert verdict(run(dict(r, total=61500)))[0] == "needs_review"
-    # With no vat_amount, the figure may be the tax line in the wrong field, and
-    # the subtotal beside it may be wrong too. That stays with a person.
-    lost = idr(20000, [(1, 20000, 20000)], subtotal=20000, vatable_sales=1818)
-    assert verdict(run(lost))[0] == "needs_review"
-    # And a Philippine receipt is still held to its breakdown.
-    assert named(run(receipt(vatable_sales=1500)))["vat_split"].failed
-
-
-def test_one_printed_figure_copied_into_price_and_amount():
-    r = idr(63000, [(1, 25000, 25000), (2, 38000, 38000)], subtotal=63000)
-    assert verdict(run(r))[0] == "commit"
-    assert accused(run(r), r) == []
-    # Without the lines adding up there is no evidence which column is right.
-    short = dict(r, subtotal=101000, total=101000)
-    assert named(run(short))["line_math"].failed
-    assert "item.2.amount" in accused(run(short), short)
-    assert verdict(run(short))[0] == "needs_review"
-    # A price that differs from the amount is a real disagreement, sum or not.
-    r["line_items"][1]["unit_price"] = 3800
-    assert verdict(run(r))[0] == "needs_review"
-
-
-def test_a_line_total_the_reader_multiplied():
-    """"3 Rice 30,000" read as 3 x 30,000 = 90,000."""
-    r = idr(37000, [(3, 30000, 90000), (1, 7000, 7000)], subtotal=37000)
-    assert verdict(run(r))[0] == "commit"
-    # A wrong total is still caught by total_math.
-    assert verdict(run(dict(r, total=97000)))[0] == "needs_review"
-    # With no subtotal nothing else would vouch for the total, so no second reading.
-    bare = idr(37000, [(3, 30000, 90000), (1, 7000, 7000)])
-    assert named(run(bare))["item_sum"].failed
-    assert verdict(run(bare))[0] == "needs_review"
-
-
 def test_lines_that_multiply_do_not_verify_a_total():
     """line_math passing says nothing about the total, so it cannot commit one."""
     r = idr(99000, [(1, 25000, 25000)], service_charge=1000)

@@ -80,46 +80,6 @@ def _first_match(actual: int | None, candidates: list[tuple[str, int | None]], t
     return None
 
 
-def _one_figure(item: dict) -> bool:
-    """Several units, and the unit price is the same figure as the line total.
-
-    A till that prints "2  HOT DOG  38,000" prints one amount for the line, and a
-    reader asked for both columns copies it into both. Nothing printed then says
-    qty x price = amount, so there is no product to check.
-    """
-    return item["qty"] > 1 and item["unit_price"] == item["amount"]
-
-
-def _bad_lines(items: list, tolerance: int, amounts_add_up: bool) -> list:
-    """Lines that do not multiply out.
-
-    A one-figure line is forgiven only when the line amounts themselves reach the
-    subtotal or total, which is the separate evidence that the figure is the line
-    total. Without that it stays a failure.
-    """
-    return [i for i in items
-            if i.get("qty") is not None and i.get("unit_price") is not None
-            and i.get("amount") is not None
-            and not _within(round(i["qty"] * i["unit_price"]), i["amount"], tolerance)
-            and not (amounts_add_up and _one_figure(i))]
-
-
-def _net(item: dict) -> int | None:
-    if item.get("amount") is None:
-        return None
-    return item["amount"] - abs(item.get("discount") or 0)
-
-
-def _at_printed_price(item: dict, tolerance: int) -> int | None:
-    """The line with its amount read from the unit-price column, when the reader
-    multiplied: "3  Rice  30,000" comes back as 3 x 30,000 = 90,000."""
-    qty, unit, amount = item.get("qty"), item.get("unit_price"), item.get("amount")
-    if (qty is not None and unit is not None and amount is not None and qty > 1
-            and _within(round(qty * unit), amount, tolerance)):
-        return unit - abs(item.get("discount") or 0)
-    return _net(item)
-
-
 def total_verified(checks: list) -> bool:
     """Was the number that lands in the ledger checked against anything?
 
@@ -141,15 +101,8 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
     discount = r.get("discount_total") or 0
     service = r.get("service_charge") or 0
     items = r.get("line_items") or []
-    currency = (r.get("currency") or "PHP").upper()
-    philippine = currency == "PHP"
-    # VATable / exempt / zero-rated is the Philippine VAT breakdown. On a foreign
-    # receipt whose tax line was read into vat_amount, anything also put in these
-    # fields is an echo, and neither proves nor disproves a sum. With no
-    # vat_amount they may be where the tax line went, so they are still checked.
-    echo = not philippine and vat is not None
-    parts = None if echo else _sum_or_none(
-        [r.get("vatable_sales"), r.get("vat_exempt_sales"), r.get("zero_rated_sales")])
+    parts = _sum_or_none([r.get("vatable_sales"), r.get("vat_exempt_sales"),
+                          r.get("zero_rated_sales")])
 
     # --- format sanity -------------------------------------------------
     if total is None:
@@ -175,10 +128,32 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
             else:
                 out.append(Check("date_sane", PASS, str(parsed)))
 
+    # --- per-line arithmetic -------------------------------------------
+    checkable = [i for i in items
+                 if i.get("qty") is not None and i.get("unit_price") is not None
+                 and i.get("amount") is not None]
+    if not checkable:
+        out.append(Check("line_math", SKIP, "no line has quantity, unit price and amount"))
+    else:
+        bad = [i for i in checkable
+               if not _within(round(i["qty"] * i["unit_price"]), i["amount"], tolerance)]
+        if bad:
+            first = bad[0]
+            out.append(Check("line_math", FAIL,
+                             f"line {first['line_no']}: {first['qty']} × "
+                             f"{pesos(first['unit_price'])} is "
+                             f"{pesos(round(first['qty'] * first['unit_price']))}, "
+                             f"but the line reads {pesos(first['amount'])}"
+                             + (f" ({len(bad)} lines disagree)" if len(bad) > 1 else "")))
+        else:
+            out.append(Check("line_math", PASS, f"{len(checkable)} lines multiply correctly"))
+
     # --- items against the subtotal ------------------------------------
     # A line discount belongs to its line: a buy-one-get-one prints both lines
     # at full price and knocks one off, so the subtotal is the NET of the two.
-    item_total = _sum_or_none([_net(i) for i in items])
+    item_total = _sum_or_none([
+        None if i.get("amount") is None else i["amount"] - abs(i.get("discount") or 0)
+        for i in items])
     # 65 of 100 real Philippine receipts print no subtotal at all - a fast-food
     # till lists the items and jumps straight to the total (notes/ph-first-look).
     # This check is the strongest guard TAB has, so rather than skip it on two
@@ -192,55 +167,19 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
     if subtotal is None and not service and not discount:
         basis, basis_name = total, "total"
 
-    amounts_add_up = _within(item_total, basis, tolerance)
-    line_at = len(out)          # line_math is shown first but needs the sum
-
     if item_total is None or basis is None:
         out.append(Check("item_sum", SKIP, "no line amounts, or nothing to compare them to"))
-    elif amounts_add_up:
+    elif _within(item_total, basis, tolerance):
         out.append(Check("item_sum", PASS,
                          f"{len(items)} items add up to the {basis_name}, {pesos(basis)}"))
-    elif (subtotal is not None and _within(
-            _sum_or_none([_at_printed_price(i, tolerance) for i in items]),
-            subtotal, tolerance)):
-        # Only against a printed subtotal: total_math then has to carry that
-        # subtotal to the total on its own, so the same misread cannot pass both.
-        out.append(Check("item_sum", PASS,
-                         f"{len(items)} items reach the subtotal, {pesos(subtotal)}, "
-                         f"taking the printed price as the line total"))
     else:
         out.append(Check("item_sum", FAIL,
                          f"items add up to {pesos(item_total)} but the {basis_name} "
                          f"says {pesos(basis)}. "
                          f"Difference: {pesos(abs(item_total - basis))}"))
 
-    # --- per-line arithmetic -------------------------------------------
-    checkable = [i for i in items
-                 if i.get("qty") is not None and i.get("unit_price") is not None
-                 and i.get("amount") is not None]
-    bad = _bad_lines(items, tolerance, amounts_add_up)
-    proved = [i for i in checkable
-              if _within(round(i["qty"] * i["unit_price"]), i["amount"], tolerance)]
-    if bad:
-        first = bad[0]
-        line = Check("line_math", FAIL,
-                     f"line {first['line_no']}: {first['qty']} × "
-                     f"{pesos(first['unit_price'])} is "
-                     f"{pesos(round(first['qty'] * first['unit_price']))}, "
-                     f"but the line reads {pesos(first['amount'])}"
-                     + (f" ({len(bad)} lines disagree)" if len(bad) > 1 else ""))
-    elif not proved:
-        line = Check("line_math", SKIP, "no line has quantity, unit price and amount")
-    else:
-        line = Check("line_math", PASS, f"{len(proved)} lines multiply correctly")
-    out.insert(line_at, line)
-
     # --- the VAT breakdown ---------------------------------------------
-    if echo:
-        out.append(Check("vat_split", SKIP,
-                         f"{currency} receipt with its tax line read: the "
-                         f"VATable/exempt breakdown is Philippine and does not apply"))
-    elif parts is None or subtotal is None:
+    if parts is None or subtotal is None:
         out.append(Check("vat_split", SKIP, "no VAT breakdown to check"))
     else:
         # A service charge is itself VATable here, so on a restaurant bill the
@@ -266,9 +205,10 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
                              f"match the subtotal of {pesos(subtotal)}"))
 
     vatable = r.get("vatable_sales")
+    currency = (r.get("currency") or "PHP").upper()
     if vat is None or vatable is None:
         out.append(Check("vat_rate", SKIP, "no VAT amount or no VATable sales stated"))
-    elif not philippine:
+    elif currency != "PHP":
         # 12% is Philippine law, not arithmetic. Judging an Indonesian or
         # Singaporean receipt by it guarantees a failure that says nothing
         # about whether the receipt was read correctly.
@@ -331,9 +271,13 @@ def accused(checks: list[Check], receipt: dict,
         out.extend(FIELDS_BY_CHECK.get(name, ()))
 
     if "line_math" in failed:
-        added_up = any(c.name == "item_sum" and c.status == PASS for c in checks)
-        out.extend(f"item.{i['line_no']}.amount" for i in _bad_lines(
-            receipt.get("line_items") or [], tolerance, added_up))
+        for item in receipt.get("line_items") or []:
+            qty, unit, amount = (item.get("qty"), item.get("unit_price"),
+                                 item.get("amount"))
+            if qty is None or unit is None or amount is None:
+                continue
+            if not _within(round(qty * unit), amount, tolerance):
+                out.append(f"item.{item['line_no']}.amount")
     return out
 
 

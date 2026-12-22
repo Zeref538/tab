@@ -12,7 +12,7 @@ ideas; no claim below rests on them.
 Model, prompt and predictions are unchanged: `qwen2.5vl:3b` reads each image
 once, and the old and new checks judge the same saved predictions.
 
-## What changed in the checks
+## The candidate rules (only rule 4 was kept)
 
 1. **Philippine VAT breakdown on a foreign receipt.** If the currency is not PHP
    and the tax line was read into `vat_amount`, anything in VATable, exempt or
@@ -58,3 +58,48 @@ A perceptual hash (256-bit difference hash, distance 3 or less) found four
 holdout receipts that look like a test or validation receipt: `train-0056`,
 `train-0426`, `train-0765`, `train-0766`. The rule is judged on the other 96
 (at least 10 points), and the figures for all 100 are reported beside it.
+
+## Holdout result: the rule was not met
+
+Scored once. "New" means rules 1 to 4 as they stood at commit `b6023ea`.
+
+| | old, n=96 | new, n=96 | old, n=100 | new, n=100 |
+|---|---|---|---|---|
+| saved with no person | 34 | 39 | 36 | 41 |
+| saved with a wrong total | 1 | 1 | 1 | 1 |
+| saved with any wrong field | 13 | 16 | 13 | 16 |
+
+Five receipts moved to saved (`train-0003`, `0247`, `0328`, `0478`, `0739`) and
+none moved the other way (exact McNemar p = 0.063 in both columns). The rise is
+5, not 10, and saved receipts with a wrong field went up by 3. So rules 1 to 3
+are not shipped. Clean receipts sent to a person went from 8 to 6 (n=100).
+
+Rule 4 is kept, as a safety tightening and not as an improvement. With rule 4
+alone, no holdout or test verdict differs from the old checks.
+
+The saved receipts were then checked against their images:
+
+- `train-0783`, the one wrong total in both arms: the paper prints 50.000 and the
+  model read 50,000. CORD has no total label for it.
+- `train-0478`: the model is right. The CORD subtotal label is garbled.
+- `train-0247`, `train-0739`: no subtotal is printed, but the model filled one in.
+  `train-0739` also got an invented VATable figure.
+
+The win rule was fixed beforehand, so these still count as the labels score them.
+
+## The published test numbers do not reproduce
+
+`python -m tab.eval --corpus cord --split test --rescore`, run with the checks on
+`main` on the published predictions (n=100), gives straight-through 33/100 and a
+wrong total saved in 2/100. The published files say 30 and 1. The cause was not
+investigated. The published files, README and site are left as they were.
+
+## Reproduce
+
+    python data/fetch_cord.py --split train --sample 100 --seed 1223   # needs pyarrow
+    python -m tab.eval --corpus cord --split train-sample100-seed1223 --rescore
+    python tools/compare_checks.py OLD.json NEW.json
+
+The holdout scoreboard without a suffix uses the checks as shipped (old plus
+rule 4). `-candidate-checks.json` is the same run with `tab/checks.py` from
+`b6023ea`.

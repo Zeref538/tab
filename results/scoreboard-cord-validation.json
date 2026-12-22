@@ -43,18 +43,18 @@
     "escalated": 100,
     "committed": 0,
     "arithmetic_only": {
-      "straight_through_rate": 0.5,
+      "straight_through_rate": 0.43,
       "silent_error_rate": 0.01,
-      "escalation_precision": 0.18,
-      "committed": 50,
-      "escalated": 50
+      "escalation_precision": 0.1579,
+      "committed": 43,
+      "escalated": 57
     },
     "arithmetic_only_any_field": {
-      "straight_through_rate": 0.5,
+      "straight_through_rate": 0.43,
       "silent_error_rate": 0.15,
-      "escalation_precision": 0.92,
-      "committed": 50,
-      "escalated": 50
+      "escalation_precision": 0.807,
+      "committed": 43,
+      "escalated": 57
     },
     "totals_correct": 90,
     "extraction_failures": 0,
@@ -342,7 +342,7 @@
     {
       "document": "validation-0011.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 22.5,
@@ -356,7 +356,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -408,7 +408,7 @@
         "date_sane": "fail",
         "line_math": "skip",
         "item_sum": "fail",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "fail"
       },
@@ -417,7 +417,7 @@
     {
       "document": "validation-0014.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 16.0,
@@ -433,7 +433,7 @@
         "date_sane": "fail",
         "line_math": "skip",
         "item_sum": "pass",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "pass"
       },
@@ -442,7 +442,7 @@
     {
       "document": "validation-0015.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no date was read from this receipt",
       "failed": false,
       "seconds": 33.2,
@@ -458,7 +458,7 @@
         "date_sane": "fail",
         "line_math": "pass",
         "item_sum": "pass",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "pass"
       },
@@ -582,7 +582,7 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "pass",
-        "item_sum": "pass",
+        "item_sum": "fail",
         "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "fail"
@@ -658,7 +658,7 @@
         "date_sane": "fail",
         "line_math": "skip",
         "item_sum": "pass",
-        "vat_split": "skip",
+        "vat_split": "pass",
         "vat_rate": "skip",
         "total_math": "pass"
       },
@@ -706,7 +706,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "pass",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -931,7 +931,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -956,7 +956,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -1058,7 +1058,7 @@
         "date_sane": "fail",
         "line_math": "skip",
         "item_sum": "fail",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "fail"
       },
@@ -1107,7 +1107,7 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "fail",
-        "item_sum": "pass",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "pass"
@@ -1317,7 +1317,7 @@
     {
       "document": "validation-0050.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 15.4,
@@ -1331,7 +1331,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "skip",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -1367,7 +1367,7 @@
     {
       "document": "validation-0052.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no date was read from this receipt",
       "failed": false,
       "seconds": 34.3,
@@ -1381,7 +1381,7 @@
       "checks": {
         "total_sane": "pass",
         "date_sane": "fail",
-        "line_math": "skip",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "pass",
         "vat_rate": "skip",
@@ -1506,7 +1506,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -1556,7 +1556,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
@@ -1608,7 +1608,7 @@
         "date_sane": "fail",
         "line_math": "pass",
         "item_sum": "fail",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "fail"
       },
@@ -1658,7 +1658,7 @@
         "date_sane": "fail",
         "line_math": "pass",
         "item_sum": "fail",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "fail"
       },
@@ -1708,7 +1708,7 @@
         "date_sane": "fail",
         "line_math": "pass",
         "item_sum": "pass",
-        "vat_split": "skip",
+        "vat_split": "pass",
         "vat_rate": "skip",
         "total_math": "fail"
       },
@@ -1957,7 +1957,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "pass",
-        "item_sum": "pass",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "fail"
@@ -2042,7 +2042,7 @@
     {
       "document": "validation-0079.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 27.0,
@@ -2056,7 +2056,7 @@
       "checks": {
         "total_sane": "fail",
         "date_sane": "fail",
-        "line_math": "pass",
+        "line_math": "fail",
         "item_sum": "pass",
         "vat_split": "pass",
         "vat_rate": "skip",
@@ -2092,7 +2092,7 @@
     {
       "document": "validation-0081.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "commit",
+      "arithmetic_verdict": "needs_review",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 29.2,
@@ -2108,7 +2108,7 @@
         "date_sane": "fail",
         "line_math": "skip",
         "item_sum": "pass",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "pass"
       },
@@ -2358,7 +2358,7 @@
         "date_sane": "fail",
         "line_math": "skip",
         "item_sum": "fail",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "pass"
       },
@@ -2458,7 +2458,7 @@
         "date_sane": "fail",
         "line_math": "pass",
         "item_sum": "pass",
-        "vat_split": "skip",
+        "vat_split": "fail",
         "vat_rate": "skip",
         "total_math": "fail"
       },
