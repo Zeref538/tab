@@ -234,7 +234,7 @@ def markdown(s: dict, ceiling: dict | None = None) -> str:
         + " |",
         "",
         f"Under the product rules, which also require a merchant name and a date, "
-        f"straight-through is {s['straight_through_rate']:.1%} — CORD labels neither "
+        f"straight-through is {s['straight_through_rate']:.1%}: CORD labels neither "
         f"field, so that column measures the corpus, not the system.",
         "",
         "| field | accuracy | correct |",

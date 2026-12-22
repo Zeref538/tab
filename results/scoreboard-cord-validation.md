@@ -10,7 +10,7 @@ too. Naming which one a figure uses is not a formality.
 | **silent error rate** | 1.0% | 15.0% |
 | escalation precision | 18.0% | 92.0% |
 
-Under the product rules, which also require a merchant name and a date, straight-through is 0.0% — CORD labels neither field, so that column measures the corpus, not the system.
+Under the product rules, which also require a merchant name and a date, straight-through is 0.0%: CORD labels neither field, so that column measures the corpus, not the system.
 
 | field | accuracy | correct |
 |---|---|---|
