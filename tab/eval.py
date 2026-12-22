@@ -23,7 +23,8 @@ import json
 import time
 from pathlib import Path
 
-from tab.checks import ARITHMETIC_CHECKS, DEFAULT_TOLERANCE, run as run_checks, verdict
+from tab.checks import (ARITHMETIC_CHECKS, DEFAULT_TOLERANCE, run as run_checks,
+                        total_verified, verdict)
 from tab.vision import assert_ready, extract
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,7 +66,7 @@ def arithmetic_verdict(checks) -> str:
     """
     if any(c.failed for c in checks if c.name in ARITHMETIC_CHECKS):
         return "needs_review"
-    if not any(c.name in ARITHMETIC_CHECKS and c.status == "pass" for c in checks):
+    if not total_verified(checks):
         return "needs_review"
     return "commit"
 
