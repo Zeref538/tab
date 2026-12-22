@@ -67,6 +67,10 @@ def test_a_philippine_vat_breakdown_is_ignored_on_a_foreign_receipt():
     assert named(run(r))["vat_split"].status == "skip"
     # A wrong total on the same receipt is still held back.
     assert verdict(run(dict(r, total=61500)))[0] == "needs_review"
+    # With no vat_amount, the figure may be the tax line in the wrong field, and
+    # the subtotal beside it may be wrong too. That stays with a person.
+    lost = idr(20000, [(1, 20000, 20000)], subtotal=20000, vatable_sales=1818)
+    assert verdict(run(lost))[0] == "needs_review"
     # And a Philippine receipt is still held to its breakdown.
     assert named(run(receipt(vatable_sales=1500)))["vat_split"].failed
 

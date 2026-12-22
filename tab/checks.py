@@ -142,12 +142,14 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
     service = r.get("service_charge") or 0
     items = r.get("line_items") or []
     currency = (r.get("currency") or "PHP").upper()
-    # VATable / exempt / zero-rated is the Philippine VAT breakdown. No other
-    # receipt prints it, so on one of those whatever landed in these fields is
-    # the tax line or an item amount, and it neither proves nor disproves a sum.
     philippine = currency == "PHP"
-    parts = _sum_or_none([r.get("vatable_sales"), r.get("vat_exempt_sales"),
-                          r.get("zero_rated_sales")]) if philippine else None
+    # VATable / exempt / zero-rated is the Philippine VAT breakdown. On a foreign
+    # receipt whose tax line was read into vat_amount, anything also put in these
+    # fields is an echo, and neither proves nor disproves a sum. With no
+    # vat_amount they may be where the tax line went, so they are still checked.
+    echo = not philippine and vat is not None
+    parts = None if echo else _sum_or_none(
+        [r.get("vatable_sales"), r.get("vat_exempt_sales"), r.get("zero_rated_sales")])
 
     # --- format sanity -------------------------------------------------
     if total is None:
@@ -234,10 +236,10 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
     out.insert(line_at, line)
 
     # --- the VAT breakdown ---------------------------------------------
-    if not philippine:
+    if echo:
         out.append(Check("vat_split", SKIP,
-                         f"{currency} receipt: the VATable/exempt breakdown is "
-                         f"Philippine and does not apply"))
+                         f"{currency} receipt with its tax line read: the "
+                         f"VATable/exempt breakdown is Philippine and does not apply"))
     elif parts is None or subtotal is None:
         out.append(Check("vat_split", SKIP, "no VAT breakdown to check"))
     else:
