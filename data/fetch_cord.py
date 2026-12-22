@@ -15,12 +15,14 @@ can never be quoted as a Philippine result by accident.
 Images are downloaded, never committed — .gitignore excludes data/.
 
     python data/fetch_cord.py --split test
+    python data/fetch_cord.py --split train --sample 100 --seed 1223
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import random
 import sys
 import time
 import urllib.error
@@ -33,7 +35,7 @@ from tab.receipt import to_centavos  # noqa: E402
 
 DATASET = "naver-clova-ix/cord-v2"
 ROWS_API = "https://datasets-server.huggingface.co/rows"
-PAGE = 100  # the API caps a page at 100 rows
+PAGE = 20  # the API caps a page at 100 rows, and refuses a scan over 300 MB
 OUT = Path(__file__).resolve().parent / "cord"
 
 
@@ -121,50 +123,87 @@ def to_tab_shape(gt_parse: dict) -> dict:
     }
 
 
-def fetch(split: str, limit: int | None) -> None:
+def _parquet_rows(split: str):
+    """The split read from its Parquet files, shaped like the rows API's answer.
+
+    The rows API refuses `train`: its row groups are over the server's scan
+    limit. The files are about 450 MB each, four of them, kept under data/.
+    Needs pyarrow, which only this path imports.
+    """
+    import pyarrow.parquet as pq
+
+    tree = json.loads(_get(f"https://huggingface.co/api/datasets/{DATASET}/tree/main/data"))
+    idx = 0
+    for path in sorted(e["path"] for e in tree
+                       if e["path"].startswith(f"data/{split}-")):
+        local = OUT / "parquet" / Path(path).name
+        if not local.exists():
+            local.parent.mkdir(parents=True, exist_ok=True)
+            part = local.with_suffix(".part")
+            urllib.request.urlretrieve(
+                f"https://huggingface.co/datasets/{DATASET}/resolve/main/{path}", part)
+            part.rename(local)
+            print(f"    got {local.name}")
+        for batch in pq.ParquetFile(local).iter_batches(batch_size=20):
+            for row in batch.to_pylist():
+                yield idx, row["image"]["bytes"], row["ground_truth"]
+                idx += 1
+
+
+def _api_rows(split: str):
+    offset = 0
+    while True:
+        url = (f"{ROWS_API}?dataset={DATASET}&config=default&split={split}"
+               f"&offset={offset}&length={PAGE}")
+        payload = json.loads(_get(url))
+        if "rows" not in payload:
+            raise SystemExit(f"datasets-server said: {payload}")
+        for entry in payload["rows"]:
+            row = entry["row"]
+            yield entry["row_idx"], row["image"]["src"], row["ground_truth"]
+        offset += len(payload["rows"])
+        if not payload["rows"] or offset >= payload["num_rows_total"]:
+            return
+
+
+ROWS_IN = {"train": 800, "validation": 100, "test": 100}
+
+
+def fetch(split: str, limit: int | None,
+          sample: int | None = None, seed: int = 0) -> None:
+    """`sample` draws that many rows of the split at random, reproducibly, and
+    names the labels after the draw so it cannot pass for the whole split."""
     images = OUT / "images"
     images.mkdir(parents=True, exist_ok=True)
-    labels_path = OUT / f"labels-{split}.jsonl"
+    tag = split if sample is None else f"{split}-sample{sample}-seed{seed}"
+    labels_path = OUT / f"labels-{tag}.jsonl"
+    picked = (None if sample is None else
+              set(random.Random(seed).sample(range(ROWS_IN[split]), sample)))
+    rows = _parquet_rows(split) if split == "train" else _api_rows(split)
 
-    offset, written = 0, 0
+    written = 0
     with labels_path.open("w", encoding="utf-8", newline="\n") as fh:
-        while True:
-            url = (f"{ROWS_API}?dataset={DATASET}&config=default&split={split}"
-                   f"&offset={offset}&length={PAGE}")
-            payload = json.loads(_get(url))
-            if "rows" not in payload:
-                raise SystemExit(f"datasets-server said: {payload}")
-            total_rows = payload["num_rows_total"]
-            rows = payload["rows"]
-            if not rows:
-                break
+        for idx, image, ground_truth in rows:
+            if picked is not None and idx not in picked:
+                continue
+            name = f"{split}-{idx:04d}.jpg"
+            dest = images / name
+            if not dest.exists():
+                # a URL from the rows API, the bytes themselves from Parquet
+                dest.write_bytes(image if isinstance(image, bytes) else _get(image))
 
-            for entry in rows:
-                idx = entry["row_idx"]
-                row = entry["row"]
-                name = f"{split}-{idx:04d}.jpg"
-                dest = images / name
-                if not dest.exists():
-                    dest.write_bytes(_get(row["image"]["src"]))
-
-                gt = json.loads(row["ground_truth"])
-                record = {
-                    "document": name,
-                    "corpus": "cord",
-                    "split": split,
-                    "labels": to_tab_shape(gt.get("gt_parse") or {}),
-                }
-                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-                written += 1
-                if written % 20 == 0:
-                    print(f"    {written}/{limit or total_rows}")
-                if limit and written >= limit:
-                    break
-
+            gt = json.loads(ground_truth)
+            record = {
+                "document": name,
+                "corpus": "cord",
+                "split": split,
+                "labels": to_tab_shape(gt.get("gt_parse") or {}),
+            }
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            written += 1
+            if written % 20 == 0:
+                print(f"    {written}")
             if limit and written >= limit:
-                break
-            offset += len(rows)
-            if offset >= total_rows:
                 break
 
     print(f"{written} receipts -> {labels_path}")
@@ -177,5 +216,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--split", default="test", choices=["train", "validation", "test"])
     p.add_argument("--limit", type=int, default=None, help="stop after N receipts")
+    p.add_argument("--sample", type=int, default=None,
+                   help="a random N of the split instead of all of it")
+    p.add_argument("--seed", type=int, default=0, help="seed for --sample")
     a = p.parse_args()
-    fetch(a.split, a.limit)
+    fetch(a.split, a.limit, a.sample, a.seed)
