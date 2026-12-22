@@ -34,9 +34,10 @@ n=100 in each set. "Before" is the arithmetic alone. The test receipts are
 CORD's published test split, and they were studied before this rule was written,
 so for this rule they are development data and prove nothing.
 
-Three other versions were tried on the same two sets. Matching only the exact
+Three other versions were tried on the same two sets, before rule 4 of
+`ESCALATIONS.md` was added to the checks. Matching only the exact
 word "subtotal" filed 19 test receipts with a wrong field. Dropping the subtotal
-only where it repeats the total filed 11 to 13 fewer receipts. Agreement on the
+only where it repeats the total filed 12 or 13 fewer receipts. Agreement on the
 total alone filed 28 or more receipts with a wrong field.
 
 ## The pass mark
@@ -60,3 +61,61 @@ As before, four receipts that look like a test or validation receipt are left ou
 `ESCALATIONS.md`. Five of its receipts and the number of subtotals the model
 invented on it (38) were seen before this rule was written. Its OCR text was
 not read and this rule was not scored on it.
+
+## Result: it failed
+
+Scored once, on 2026-12-23.
+
+| held-back receipts | 96, before | after | all 100, before | after |
+|---|---|---|---|---|
+| filed with no person | 34 | 53 | 36 | 56 |
+| **filed with a wrong total** | **1** | **3** | **1** | **3** |
+| filed with any wrong field | 13 | 15 | 13 | 15 |
+| filed with every field right | 21 | 38 | 23 | 41 |
+
+The first and third conditions hold: 20 points more filed, and the share with a
+wrong field fell from 38% to 28%. The second does not, so the rule is not used.
+
+The two new wrong totals are different in kind:
+
+- `train-0490`: both readers saw 250,000. CORD's label for it has no total at all,
+  so any answer is scored as wrong.
+- `train-0027`: a real mistake. The model read the 100,000 cash as the total. The
+  wrong subtotal was the only thing that made the arithmetic fail, and dropping it
+  let the receipt through. The true total is 30,000.
+
+## What is used instead
+
+The verdict is reached on the first reading, exactly as before. Only then is a
+subtotal cleared if the OCR text has no such word. So the same receipts are
+filed, with the same totals, and one field in the row is more often right.
+
+| | validation | test | held-back 96 |
+|---|---|---|---|
+| subtotal right | 64 to 82 | 66 to 79 | 51 to 73 |
+| every scored field right | 39 to 58 | 47 to 55 | 29 to 47 |
+| filed with any wrong field | 15 to 6 | 9 to 8 | 13 to 9 |
+
+**This half was chosen after the held-back set was scored**, so its third column
+is not a clean test. It is reported because the gain has the same sign on all three
+sets, and because it cannot change what is filed. On the held-back 96, 23 receipts
+became fully right and 5 stopped being so (exact McNemar, p = 0.0009).
+
+Of the five that got worse, two print a subtotal word that the OCR engine
+misspelled past the pattern ("Sub Tatal", ";UB TOTAL"). Three print the figure with
+no such word ("ITEMS:1 40.000") and CORD labels it as a subtotal.
+
+## The wrong totals that are filed
+
+The first reading's verdict files four receipts with a wrong total across the three
+sets: `validation-0049`, `test-0037`, `test-0057` and `train-0783`. On all four,
+CORD's label has no total, so any total read there is scored as wrong. The
+published 2% stays as it is, because leaving receipts out after seeing them is how
+a score gets flattering. It should be read as an upper limit.
+
+## Next
+
+A version that keeps the first reading's verdict and adds two-reader agreement on
+top would have filed 67, 58 and 53 receipts on these sets, with 1, 2 and 2 wrong
+totals. That was worked out after the fact, so it needs a fresh CORD sample and,
+written first, a decision on how to count receipts whose label has no total.

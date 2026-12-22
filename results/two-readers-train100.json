@@ -1,0 +1,54 @@
+[
+  {
+    "split": "train-sample100-seed1223",
+    "n": 100,
+    "old": {
+      "saved": 36,
+      "saved, wrong total": 1,
+      "saved, any wrong field": 13,
+      "saved, all right": 23,
+      "read all right": 31
+    },
+    "new": {
+      "saved": 56,
+      "saved, wrong total": 3,
+      "saved, any wrong field": 15,
+      "saved, all right": 41,
+      "read all right": 50
+    },
+    "fixed": [
+      "train-0014.jpg",
+      "train-0034.jpg",
+      "train-0064.jpg",
+      "train-0087.jpg",
+      "train-0109.jpg",
+      "train-0120.jpg",
+      "train-0212.jpg",
+      "train-0217.jpg",
+      "train-0247.jpg",
+      "train-0252.jpg",
+      "train-0329.jpg",
+      "train-0355.jpg",
+      "train-0434.jpg",
+      "train-0565.jpg",
+      "train-0566.jpg",
+      "train-0579.jpg",
+      "train-0587.jpg",
+      "train-0665.jpg",
+      "train-0717.jpg",
+      "train-0739.jpg",
+      "train-0766.jpg",
+      "train-0773.jpg",
+      "train-0786.jpg",
+      "train-0796.jpg"
+    ],
+    "broke": [
+      "train-0031.jpg",
+      "train-0137.jpg",
+      "train-0172.jpg",
+      "train-0443.jpg",
+      "train-0525.jpg"
+    ],
+    "p": 0.0005461126565933228
+  }
+]

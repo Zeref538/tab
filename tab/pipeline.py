@@ -15,7 +15,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from tab import pdftext, store
+from tab import pdftext, store, witness
 from tab.errors import ModelUnavailable
 from tab.checks import run as run_checks, verdict
 from tab.receipt import normalise, pesos
@@ -115,6 +115,10 @@ def read(path: Path, use_model: bool = True, reader: str = "vision",
         receipt, meta = vision_extract(image)
         meta["method"] = "vision"
         meta["why"] = why
+        try:
+            meta["ocr_text"] = witness.text_of(image)
+        except Exception as exc:  # noqa: BLE001: the reading stands without it
+            print(f"WARNING: the second reader failed: {type(exc).__name__}: {exc}")
         return receipt, meta
     finally:
         if rendered is not None:
@@ -169,6 +173,13 @@ def ingest_one(conn, path: str | Path, use_model: bool = True) -> Result:
         # a duplicated row in a tax filing is expensive and silent.
         action = "needs_review"
         why = f"looks like receipt #{twin}: same merchant, date and total"
+
+    # After the verdict, on purpose: judging the receipt without the subtotal let
+    # a wrong total through on the held-back set. See docs/TWO_READERS.md.
+    if witness.invented_subtotal(receipt, meta.get("ocr_text", "")):
+        why += (f" (subtotal {pesos(receipt['subtotal'])} cleared: "
+                f"the second reader found no subtotal line)")
+        receipt["subtotal"] = None
 
     status = "committed" if action == "commit" else "needs_review"
     store.save(conn, document_id, receipt, checks, status,
