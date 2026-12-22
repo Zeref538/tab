@@ -207,7 +207,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
@@ -1257,7 +1257,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
@@ -2382,7 +2382,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
@@ -2457,7 +2457,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
@@ -2507,7 +2507,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "fail",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"

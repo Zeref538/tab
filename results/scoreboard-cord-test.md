@@ -6,11 +6,11 @@ too. Naming which one a figure uses is not a formality.
 
 | metric | wrong = total | wrong = any scored field |
 |---|---|---|
-| straight-through rate | 30.0% | 30.0% |
-| **silent error rate** | 1.0% | 8.0% |
-| escalation precision | 14.3% | 64.3% |
+| straight-through rate | 33.0% | 33.0% |
+| **silent error rate** | 2.0% | 9.0% |
+| escalation precision | 13.4% | 65.7% |
 
-Under the product rules, which also require a merchant name and a date, straight-through is 0.0% — CORD labels neither field, so that column measures the corpus, not the system.
+Under the product rules, which also require a merchant name and a date, straight-through is 0.0%: CORD labels neither field, so that column measures the corpus, not the system.
 
 | field | accuracy | correct |
 |---|---|---|

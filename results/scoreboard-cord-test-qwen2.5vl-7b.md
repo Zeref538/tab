@@ -6,11 +6,11 @@ too. Naming which one a figure uses is not a formality.
 
 | metric | wrong = total | wrong = any scored field |
 |---|---|---|
-| straight-through rate | 52.0% | 52.0% |
+| straight-through rate | 54.0% | 54.0% |
 | **silent error rate** | 2.0% | 15.0% |
-| escalation precision | 12.5% | 70.8% |
+| escalation precision | 13.0% | 73.9% |
 
-Under the product rules, which also require a merchant name and a date, straight-through is 0.0% — CORD labels neither field, so that column measures the corpus, not the system.
+Under the product rules, which also require a merchant name and a date, straight-through is 0.0%: CORD labels neither field, so that column measures the corpus, not the system.
 
 | field | accuracy | correct |
 |---|---|---|
@@ -22,6 +22,6 @@ Under the product rules, which also require a merchant name and a date, straight
 
 Not scored on this corpus, because it does not label them: `merchant`, `date`, `tin`, `or_number`, `vatable_sales`, `vat_exempt_sales`, `zero_rated_sales`.
 
-Extraction failures: 0. Median 38.5s per receipt.
+Extraction failures: 0. Median 38.4s per receipt.
 
 **Ceiling:** 91/100 (91.0%) of the gold labels pass their own arithmetic at this tolerance. A perfect extractor is still escalated on the rest, so no straight-through rate here can honestly beat that.

@@ -39,15 +39,28 @@ local `qwen2.5vl:3b` model, on one laptop GPU:
 | | |
 |---|---|
 | totals read correctly | **89 / 100** |
-| wrong totals caught by the arithmetic alone | **10 of 11** |
-| straight-through (no human needed) | **30%** |
-| silent error rate (committed and wrong) | **1%** |
+| wrong totals caught by the arithmetic alone | **9 of 11** |
+| straight-through (no human needed) | **33%** |
+| silent error rate (committed and wrong) | **2%** |
 | median time per receipt | 21.7s |
 
-The guard works. It catches nine in ten wrong totals without any model being
-asked how sure it feels. It is also over-cautious right now — 25 correct
-receipts in 100 were escalated for no good reason — and that is the next thing
-to improve.
+The guard works. It catches 9 of 11 wrong totals without any model being asked
+how sure it feels. It is also over-cautious: 23 fully correct receipts in 100
+went to a person for nothing.
+
+These figures were corrected in December 2026. The page said 30% and 1% for four
+months because the item check had improved and the saved readings were never
+scored again.
+
+**A second reader fixes a field the first one makes up.** The vision model often
+writes a subtotal on a receipt that prints none. With
+`pip install -e ".[ocr]"`, an OCR engine reads the same photograph and clears a subtotal
+it cannot see. On 96 held-back receipts that took the subtotal from 51 right to
+73, and the receipts with every scored field right from 29 to 47.
+
+It does not decide what gets filed. Letting two agreeing readers file a receipt
+filed 53 of the 96 instead of 34, but wrong totals went from 1 to 3, so it failed
+the pass mark written before the test: [docs/TWO_READERS.md](docs/TWO_READERS.md).
 
 **These are Indonesian receipts.** They say nothing about Philippine VAT, TIN or
 OR numbers, and no such figure is claimed until a local labelled set exists.

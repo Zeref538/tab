@@ -43,18 +43,18 @@
     "escalated": 100,
     "committed": 0,
     "arithmetic_only": {
-      "straight_through_rate": 0.3,
-      "silent_error_rate": 0.01,
-      "escalation_precision": 0.1429,
-      "committed": 30,
-      "escalated": 70
+      "straight_through_rate": 0.33,
+      "silent_error_rate": 0.02,
+      "escalation_precision": 0.1343,
+      "committed": 33,
+      "escalated": 67
     },
     "arithmetic_only_any_field": {
-      "straight_through_rate": 0.3,
-      "silent_error_rate": 0.08,
-      "escalation_precision": 0.6429,
-      "committed": 30,
-      "escalated": 70
+      "straight_through_rate": 0.33,
+      "silent_error_rate": 0.09,
+      "escalation_precision": 0.6567,
+      "committed": 33,
+      "escalated": 67
     },
     "totals_correct": 89,
     "extraction_failures": 0,
@@ -93,7 +93,7 @@
       "document": "test-0001.jpg",
       "verdict": "needs_review",
       "arithmetic_verdict": "needs_review",
-      "why": "items add up to \u20b191,000.00 but the receipt says \u20b117,500.00. Difference: \u20b173,500.00",
+      "why": "items add up to \u20b191,000.00 but the subtotal says \u20b117,500.00. Difference: \u20b173,500.00",
       "failed": false,
       "seconds": 24.0,
       "fields": {
@@ -232,12 +232,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "fail"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0007.jpg",
@@ -667,7 +667,7 @@
     {
       "document": "test-0024.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "needs_review",
+      "arithmetic_verdict": "commit",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 64.5,
@@ -682,12 +682,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0025.jpg",
@@ -743,7 +743,7 @@
       "document": "test-0027.jpg",
       "verdict": "needs_review",
       "arithmetic_verdict": "needs_review",
-      "why": "items add up to \u20b1112,000.00 but the receipt says \u20b156,000.00. Difference: \u20b156,000.00",
+      "why": "items add up to \u20b1112,000.00 but the subtotal says \u20b156,000.00. Difference: \u20b156,000.00",
       "failed": false,
       "seconds": 66.0,
       "fields": {
@@ -1232,7 +1232,7 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "pass",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
@@ -1382,7 +1382,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "pass",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
@@ -1457,12 +1457,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "fail"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0056.jpg",
@@ -1492,7 +1492,7 @@
     {
       "document": "test-0057.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "needs_review",
+      "arithmetic_verdict": "commit",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 14.6,
@@ -1507,12 +1507,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0058.jpg",
@@ -1632,7 +1632,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "pass",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "fail"
@@ -1807,12 +1807,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "fail",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "fail"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0070.jpg",
@@ -2107,12 +2107,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "fail",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0082.jpg",
@@ -2342,7 +2342,7 @@
     {
       "document": "test-0091.jpg",
       "verdict": "needs_review",
-      "arithmetic_verdict": "needs_review",
+      "arithmetic_verdict": "commit",
       "why": "no merchant name was read",
       "failed": false,
       "seconds": 15.5,
@@ -2357,12 +2357,12 @@
         "total_sane": "fail",
         "date_sane": "fail",
         "line_math": "skip",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"
       },
-      "arithmetic_ran": false
+      "arithmetic_ran": true
     },
     {
       "document": "test-0092.jpg",
@@ -2443,7 +2443,7 @@
       "document": "test-0095.jpg",
       "verdict": "needs_review",
       "arithmetic_verdict": "needs_review",
-      "why": "items add up to \u20b156,181.00 but the receipt says \u20b143,181.00. Difference: \u20b113,000.00",
+      "why": "items add up to \u20b156,181.00 but the subtotal says \u20b143,181.00. Difference: \u20b113,000.00",
       "failed": false,
       "seconds": 23.8,
       "fields": {
@@ -2507,7 +2507,7 @@
         "total_sane": "pass",
         "date_sane": "fail",
         "line_math": "pass",
-        "item_sum": "skip",
+        "item_sum": "pass",
         "vat_split": "skip",
         "vat_rate": "skip",
         "total_math": "skip"

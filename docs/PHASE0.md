@@ -47,6 +47,12 @@ otherwise read perfectly.
 
 ## Gate B — the baseline
 
+> **Rescored 2026-12-23.** Gates B and C below are the August run as it was
+> written. The item check improved a few days later and the same saved readings
+> now give: 33 filed, 2 with a wrong total, 9 of 11 wrong totals caught, 23 clean
+> receipts escalated, escalation precision 13.4% (total) and 65.7% (any field).
+> The README and the public page use these.
+
 One extraction pass plus the checks, no routing, no agent logic. **30%
 straight-through**: thirty receipts in a hundred were committed with no human
 involved.
