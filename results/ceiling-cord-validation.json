@@ -1,0 +1,27 @@
+{
+  "5": {
+    "self_consistent": 93,
+    "n": 100,
+    "rate": 0.93
+  },
+  "100": {
+    "self_consistent": 94,
+    "n": 100,
+    "rate": 0.94
+  },
+  "200": {
+    "self_consistent": 94,
+    "n": 100,
+    "rate": 0.94
+  },
+  "1000": {
+    "self_consistent": 94,
+    "n": 100,
+    "rate": 0.94
+  },
+  "20000": {
+    "self_consistent": 95,
+    "n": 100,
+    "rate": 0.95
+  }
+}
