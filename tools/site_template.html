@@ -1135,8 +1135,8 @@ function drawBoard() {
   $("caveat").innerHTML =
     "<b>Read the two numbers together.</b> " + pct(a.straight_through_rate)
     + " straight through with a " + pct(a.silent_error_rate) + " silent error rate "
-    + "means the arithmetic caught almost everything the model got wrong: of the "
-    + (s.n - s.totals_correct) + " receipts whose total was misread, all but one "
+    + "means the arithmetic caught most of what the model got wrong: of the "
+    + (s.n - s.totals_correct) + " receipts whose total was misread, all but " + wrong + " "
     + "were held back for a person. That is the whole design in one line: "
     + "confidence comes from the arithmetic, never from the model.";
 
