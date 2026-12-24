@@ -133,13 +133,35 @@ if (typeof document === "undefined") {
   try { saved = localStorage.getItem("theme"); } catch { /* storage is blocked: follow the system */ }
   if (saved === "light" || saved === "dark") root.dataset.theme = saved;
 
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // The place of each one in its row, so the stylesheet can start them in turn.
+  const inTurn = (all) => all.forEach((el, i) => el.style.setProperty("--i", i));
+  const once = (el, threshold, then) => new IntersectionObserver((seen, watch) => {
+    if (!seen.some((s) => s.isIntersecting)) return;
+    watch.disconnect();
+    then();
+  }, { threshold }).observe(el);
+
   document.addEventListener("DOMContentLoaded", () => {
     const theme = document.getElementById("theme");
     theme.hidden = false;
-    theme.addEventListener("click", () => {
+    const flip = () => {
       const now = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       root.dataset.theme = now === "dark" ? "light" : "dark";
       try { localStorage.setItem("theme", root.dataset.theme); } catch { /* it still changes for this visit */ }
+    };
+    // The new colours spread out from the button.
+    theme.addEventListener("click", () => {
+      if (!document.startViewTransition || calm.matches) return flip();
+      const b = theme.getBoundingClientRect();
+      const at = `${b.x + b.width / 2}px ${b.y + b.height / 2}px`;
+      root.classList.add("flipping");
+      const change = document.startViewTransition(flip);
+      change.ready.then(() => root.animate(
+        { clipPath: [`circle(0px at ${at})`, `circle(${Math.hypot(innerWidth, innerHeight)}px at ${at})`] },
+        { duration: 650, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+      ), () => { /* the page was hidden: the colours changed without it */ });
+      change.finished.finally(() => root.classList.remove("flipping"));
     });
 
     const menu = document.getElementById("menu");
@@ -178,7 +200,43 @@ if (typeof document === "undefined") {
 
     const receipt = document.getElementById("receipt");
     if (receipt) play(receipt);
+    if (receipt && !calm.matches) {
+      tell(document.getElementById("stage"));
+      fill(document.querySelector(".grid"));
+    }
   });
+
+  // The picture beside the three steps follows the step being read. Where the
+  // steps sit above it instead, it runs through all three once.
+  function tell(stage) {
+    const wide = matchMedia("(min-width: 62rem)");
+    const steps = [...document.querySelectorAll(".steps li")];
+    const go = (n) => {
+      stage.dataset.step = n;
+      steps.forEach((li, i) => li.classList.toggle("on", i === n - 1));
+    };
+    inTurn(stage.querySelectorAll(".read"));
+    if (stage.getBoundingClientRect().top > innerHeight * 0.6) go(0);
+    const watch = new IntersectionObserver((seen) => {
+      for (const s of seen) if (s.isIntersecting && wide.matches) go(steps.indexOf(s.target) + 1);
+    }, { rootMargin: "-50% 0px -50% 0px" });
+    for (const li of steps) watch.observe(li);
+    once(stage, 0.5, () => {
+      if (!wide.matches) [1, 2, 3].forEach((n) => setTimeout(go, (n - 1) * 1300, n));
+    });
+  }
+
+  // The chart fills in from the first receipt to the last, once.
+  function fill(grid) {
+    const fresh = grid.querySelectorAll(".new");
+    if (grid.getBoundingClientRect().top < innerHeight) return inTurn(fresh);
+    inTurn([...grid.children]);
+    grid.classList.add("empty");
+    once(grid, 0.25, () => {
+      grid.classList.remove("empty");
+      setTimeout(inTurn, 1500, fresh); // after this only the switch moves them
+    });
+  }
 
   function play(receipt) {
     const inputs = [...receipt.querySelectorAll("input")];
@@ -216,7 +274,9 @@ if (typeof document === "undefined") {
         li.querySelector("small").textContent = c.status === "pass" ? "" : c.detail;
       }
       const text = sentence(result);
-      if (said.textContent !== text) said.textContent = text;
+      if (said.textContent === text) return;
+      said.textContent = text;
+      if (!calm.matches) said.animate({ opacity: [0, 1], translate: ["0 .4rem", "0 0"] }, { duration: 300, easing: "ease-out" });
     };
 
     for (const input of inputs) {

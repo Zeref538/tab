@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tab import checks, store  # noqa: E402
+from tab import checks, pdftext, store, witness  # noqa: E402
 
 RESULTS = ROOT / "results"
 SOURCE = ROOT / "tools" / "site"
@@ -215,7 +215,18 @@ SAID = {"pass": "Passed: ", "fail": "Failed: ", "skip": "Could not run: "}
 OUTCOMES = {"committed": "Filed", "needs_review": "Held",
             "duplicate": "Skipped", "unreadable": "Not read"}
 
+# The receipt in "What happens to a receipt". The model swaps two digits of the
+# total; the other reader's text goes through the parser TAB uses.
+STORY = {**HERO, "line_items": [*HERO["line_items"][:2], {**HERO["line_items"][2], "amount": 9000}]}
+STORY_READ = {**STORY, "total": 34100}
+STORY_TEXT = "Subtotal 314.00\nVATable Sales 280.36\nVAT 12% 33.64\nTotal 314.00"
+
 esc = html.escape
+
+
+RING = ('<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true">'
+        '<path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7'
+        'C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg>')
 
 
 def money(centavos: int) -> str:
@@ -253,9 +264,7 @@ def hero_receipt(receipt: dict) -> tuple[str, str]:
         bad = " bad" if name in blamed else ""
         return (f'<span class="cell{bad}"><input name="{name}" value="{money(amount)}" '
                 f'aria-label="{esc(label)}" inputmode="decimal" autocomplete="off" readonly>'
-                '<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true">'
-                '<path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7'
-                'C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span>')
+                f"{RING}</span>")
 
     rows = [f'<div class="row" data-line="{i["line_no"]}" data-qty="{i["qty"]}" '
             f'data-unit="{i["unit_price"]}"><span>{esc(i["description"])}'
@@ -278,6 +287,48 @@ def hero_receipt(receipt: dict) -> tuple[str, str]:
             + '\n<div class="working"><h3>TAB checks it</h3>\n'
             + check_list([vars(c) for c in results])
             + "</div>\n</div></div>", sentence(outcome, why))
+
+
+def story() -> str:
+    """One photo on its way through TAB, decided by TAB's own rules."""
+    results = checks.run(STORY_READ)
+    blamed, other = checks.accused(results, STORY_READ), pdftext.parse(STORY_TEXT)
+    if (checks.verdict(results)[0] == "commit" or blamed != ["total"]
+            or witness.both_agree(STORY_READ, STORY_TEXT)):
+        raise SystemExit("the story says TAB holds this receipt over its total, and it doesn't")
+
+    def mark(good: bool, when: str) -> str:
+        return (f'<svg class="tick {when}{"" if good else " no"}">'
+                f'<use href="#i-{"pass" if good else "fail"}"/></svg>')
+
+    lines = [(i["description"], None, i["amount"], i["amount"]) for i in STORY["line_items"]]
+    lines += [(label, key, STORY[key], STORY_READ[key]) for key, label in (
+        ("subtotal", "Subtotal"), ("vatable_sales", "VATable sales"),
+        ("vat_amount", "VAT, 12%"), ("total", "Total"))]
+    rows = []
+    for label, key, printed, read in lines:
+        saw = (f'<b>{money(other[key])}</b>'
+               + (mark(True, "late") if other[key] == read else '<svg class="tick"></svg>')
+               if key in witness.MONEY else "")
+        rows.append(
+            f'<div class="line{" sum" if key == "total" else ""}">'
+            f'<span class="print"><span>{esc(label)}</span><span>{money(printed)}</span></span>'
+            f'<span class="read{" bad" if key in blamed else ""}"><b>{money(read)}{RING}</b>'
+            f'{mark(key not in blamed, "soon")}</span><span class="saw">{saw}</span></div>')
+    says = (f"A made-up receipt with a printed total of {money(STORY['total'])}. The AI model read "
+            f"{money(STORY_READ['total'])}, which the other amounts don't reach. The second reader "
+            f"saw {money(other['total'])}. The two differ, so TAB holds the receipt.")
+    parts = f"{money(STORY_READ['vatable_sales'])} + {money(STORY_READ['vat_amount'])}"
+    assert STORY_READ["vatable_sales"] + STORY_READ["vat_amount"] == STORY["total"]
+    return (f'<div class="stage" id="stage" data-step="3" role="img" aria-label="{esc(says)}">\n'
+            '<div class="line heads"><span class="print">Receipt</span>'
+            '<span class="read">AI model</span><span class="saw">Second reader</span></div>\n'
+            + "\n".join(rows)
+            + '\n<div class="ends"><p class="end one">Read. Nothing is filed yet.</p>'
+            f'<p class="end two">{parts} is {money(STORY["total"])}, not '
+            f'{money(STORY_READ["total"])}.</p>'
+            '<p class="end last"><span class="stamp">Held</span>'
+            '<span>The readers saw different totals, so it asks you.</span></p></div>\n</div>')
 
 
 def chart(old: dict, new: dict, n: int) -> str:
@@ -382,6 +433,8 @@ def facts(data: dict) -> dict[str, str]:
         "repo": REPO, "demo": DEMO_URL or REPO, "n": str(n), "filed": str(filed),
         "upper": upper,
         "hero_receipt": receipt, "hero_verdict": esc(verdict),
+        "story": story(), "story_read": money(STORY_READ["total"]),
+        "story_sum": money(STORY["total"]),
         "wrong_total_words": "None", "filed_other_wrong": str(other), "held": str(n - filed),
         "chart": chart(old, new, n), "filed_total_right": str(filed),
         "share": percent(filed, n), "read_total": str(new["read total right"]),

@@ -52,16 +52,15 @@
   <div class="wrap">
     <div class="pitch">
       <h1>Your receipts, added up again before they are filed</h1>
-      <p class="lead">TAB reads a receipt on your own computer and redoes the maths. When the money holds up, it writes the row in your books. When it doesn't, it shows you which number to look at.</p>
+      <p class="lead">TAB reads a receipt on your own computer and redoes the maths. If it adds up, the row goes in your books. If it doesn't, it shows you which number to look at.</p>
       <p class="actions">
         <a class="button" href="https://tab-demo.onrender.com">Try it with your own receipt</a>
         <a class="plain" href="#results">See how it did on 190 receipts</a>
       </p>
-      <p class="note">Free, with no sign-up. This demo sends your photo to a server, which reads it and then deletes it. After a quiet spell the first receipt takes about a minute while the server wakes up.</p>
+      <p class="note">Free, with no sign-up. The demo sends your photo to a server, which reads it and then deletes it. The first receipt can take about a minute while the server wakes up.</p>
 
       <div class="try">
         <h2>This receipt works. Change a number.</h2>
-        <p>One line on it is wrong. Fix that line, or spoil something else, and TAB's seven checks run again.</p>
         <div class="tryline" hidden>
           <button type="button" data-set="item.3.amount=90.00">Fix the mango shake</button>
           <button type="button" data-set="total=319.00">Misread the total as 319</button>
@@ -99,20 +98,33 @@
 
 <section id="how" class="wrap">
   <h2>What happens to a receipt</h2>
+  <div class="story">
   <ol class="steps">
     <li>
       <h3>TAB reads it</h3>
-      <p>Many PDF receipts already have their text inside, so TAB copies it exactly and no AI is involved. A photo goes to a small AI model that runs on your computer. Installed like this, the receipt never leaves it.</p>
+      <p>A photo goes to a small AI model that runs on your computer, so an installed TAB never sends your receipt anywhere. Many PDFs already have their text inside. TAB copies that exactly, with no AI.</p>
     </li>
     <li>
       <h3>TAB redoes the sums</h3>
-      <p>Does each line multiply? Do the lines reach the subtotal? Is the tax really 12% of the sales? Does it all reach the total? A check that can't run never counts as a pass.</p>
+      <p>Do the lines reach the subtotal? Is the tax really 12% of the sales? Do the parts reach the total? Here they come to 314.00, and the model read 341.00.</p>
     </li>
     <li>
       <h3>TAB files it, or asks you</h3>
-      <p>If the sums work, the row goes in your books. If they don't, a second reader looks at the photo. TAB files it only when both saw the same money. Otherwise it waits for you.</p>
+      <p>When the sums work, the row goes in your books. When they don't, a second reader looks at the photo, and TAB files it only if both saw the same money. Here they didn't, so it waits for you.</p>
     </li>
   </ol>
+<div class="stage" id="stage" data-step="3" role="img" aria-label="A made-up receipt with a printed total of 314.00. The AI model read 341.00, which the other amounts don&#x27;t reach. The second reader saw 314.00. The two differ, so TAB holds the receipt.">
+<div class="line heads"><span class="print">Receipt</span><span class="read">AI model</span><span class="saw">Second reader</span></div>
+<div class="line"><span class="print"><span>Pork adobo</span><span>164.00</span></span><span class="read"><b>164.00<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon"><use href="#i-pass"/></svg></span><span class="saw"></span></div>
+<div class="line"><span class="print"><span>Pancit canton</span><span>60.00</span></span><span class="read"><b>60.00<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon"><use href="#i-pass"/></svg></span><span class="saw"></span></div>
+<div class="line"><span class="print"><span>Mango shake</span><span>90.00</span></span><span class="read"><b>90.00<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon"><use href="#i-pass"/></svg></span><span class="saw"></span></div>
+<div class="line"><span class="print"><span>Subtotal</span><span>314.00</span></span><span class="read"><b>314.00<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon"><use href="#i-pass"/></svg></span><span class="saw"><b>314.00</b><svg class="tick late"><use href="#i-pass"/></svg></span></div>
+<div class="line"><span class="print"><span>VATable sales</span><span>280.36</span></span><span class="read"><b>280.36<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon"><use href="#i-pass"/></svg></span><span class="saw"></span></div>
+<div class="line"><span class="print"><span>VAT, 12%</span><span>33.64</span></span><span class="read"><b>33.64<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon"><use href="#i-pass"/></svg></span><span class="saw"><b>33.64</b><svg class="tick late"><use href="#i-pass"/></svg></span></div>
+<div class="line sum"><span class="print"><span>Total</span><span>314.00</span></span><span class="read bad"><b>341.00<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></b><svg class="tick soon no"><use href="#i-fail"/></svg></span><span class="saw"><b>314.00</b><svg class="tick"></svg></span></div>
+<div class="ends"><p class="end one">Read. Nothing is filed yet.</p><p class="end two">280.36 + 33.64 is 314.00, not 341.00.</p><p class="end last"><span class="stamp">Held</span><span>The readers saw different totals, so it asks you.</span></p></div>
+</div>
+  </div>
   <figure class="shot">
     <div>
       <img src="/img/review-light.png" class="light" alt="TAB's review screen. A made-up receipt is on the left. On the right are the numbers TAB read, with the subtotal marked, and above them the reason: line 3 should be 90 pesos but reads 80." width="1440" height="1600" loading="lazy">
@@ -137,7 +149,7 @@
       <dl>
         <div>
           <dt>If TAB filed it, can I trust the total?</dt>
-          <dd><b>103 of 103 filed totals were right.</b> That isn't proof it can't happen. With 103 receipts, the true miss rate could still be about 3%. (This is called precision.)</dd>
+          <dd><b>103 of 103 filed totals were right.</b> That isn't proof it can't happen: the true miss rate could still be about 3%. (This is called precision.)</dd>
         </div>
         <div>
           <dt>Can I trust the smaller amounts?</dt>
@@ -157,9 +169,9 @@
   </div>
 </section>
 
-<section id="limits" class="wrap">
+<section id="limits" class="wrap limits">
   <h2>What it can't do yet</h2>
-  <ul class="limits">
+  <ul>
     <li><strong>It hasn't been scored on Philippine receipts.</strong> CORD is a corpus of Indonesian receipts, and that is what the photo test used. No Philippine accuracy figure appears anywhere on this page, because nobody has hand-checked a set yet.</li>
     <li><strong>It doesn't read handwriting.</strong> Printed receipts only.</li>
     <li><strong>It doesn't convert money.</strong> A receipt in dollars stays in dollars.</li>

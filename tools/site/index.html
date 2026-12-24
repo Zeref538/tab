@@ -2,16 +2,15 @@
   <div class="wrap">
     <div class="pitch">
       <h1>Your receipts, added up again before they are filed</h1>
-      <p class="lead">TAB reads a receipt on your own computer and redoes the maths. When the money holds up, it writes the row in your books. When it doesn't, it shows you which number to look at.</p>
+      <p class="lead">TAB reads a receipt on your own computer and redoes the maths. If it adds up, the row goes in your books. If it doesn't, it shows you which number to look at.</p>
       <p class="actions">
         <a class="button" href="{{demo}}">Try it with your own receipt</a>
         <a class="plain" href="#results">See how it did on {{n}} receipts</a>
       </p>
-      <p class="note">Free, with no sign-up. This demo sends your photo to a server, which reads it and then deletes it. After a quiet spell the first receipt takes about a minute while the server wakes up.</p>
+      <p class="note">Free, with no sign-up. The demo sends your photo to a server, which reads it and then deletes it. The first receipt can take about a minute while the server wakes up.</p>
 
       <div class="try">
         <h2>This receipt works. Change a number.</h2>
-        <p>One line on it is wrong. Fix that line, or spoil something else, and TAB's seven checks run again.</p>
         <div class="tryline" hidden>
           <button type="button" data-set="item.3.amount=90.00">Fix the mango shake</button>
           <button type="button" data-set="total=319.00">Misread the total as 319</button>
@@ -28,20 +27,23 @@
 
 <section id="how" class="wrap">
   <h2>What happens to a receipt</h2>
+  <div class="story">
   <ol class="steps">
     <li>
       <h3>TAB reads it</h3>
-      <p>Many PDF receipts already have their text inside, so TAB copies it exactly and no AI is involved. A photo goes to a small AI model that runs on your computer. Installed like this, the receipt never leaves it.</p>
+      <p>A photo goes to a small AI model that runs on your computer, so an installed TAB never sends your receipt anywhere. Many PDFs already have their text inside. TAB copies that exactly, with no AI.</p>
     </li>
     <li>
       <h3>TAB redoes the sums</h3>
-      <p>Does each line multiply? Do the lines reach the subtotal? Is the tax really 12% of the sales? Does it all reach the total? A check that can't run never counts as a pass.</p>
+      <p>Do the lines reach the subtotal? Is the tax really 12% of the sales? Do the parts reach the total? Here they come to {{story_sum}}, and the model read {{story_read}}.</p>
     </li>
     <li>
       <h3>TAB files it, or asks you</h3>
-      <p>If the sums work, the row goes in your books. If they don't, a second reader looks at the photo. TAB files it only when both saw the same money. Otherwise it waits for you.</p>
+      <p>When the sums work, the row goes in your books. When they don't, a second reader looks at the photo, and TAB files it only if both saw the same money. Here they didn't, so it waits for you.</p>
     </li>
   </ol>
+{{story}}
+  </div>
   <figure class="shot">
     <div>
       <img src="/img/review-light.png" class="light" alt="TAB's review screen. A made-up receipt is on the left. On the right are the numbers TAB read, with the subtotal marked, and above them the reason: line 3 should be 90 pesos but reads 80." width="1440" height="1600" loading="lazy">
@@ -61,7 +63,7 @@
       <dl>
         <div>
           <dt>If TAB filed it, can I trust the total?</dt>
-          <dd><b>{{filed_total_right}} of {{filed}} filed totals were right.</b> That isn't proof it can't happen. With {{filed}} receipts, the true miss rate could still be about {{upper}}. (This is called precision.)</dd>
+          <dd><b>{{filed_total_right}} of {{filed}} filed totals were right.</b> That isn't proof it can't happen: the true miss rate could still be about {{upper}}. (This is called precision.)</dd>
         </div>
         <div>
           <dt>Can I trust the smaller amounts?</dt>
@@ -81,9 +83,9 @@
   </div>
 </section>
 
-<section id="limits" class="wrap">
+<section id="limits" class="wrap limits">
   <h2>What it can't do yet</h2>
-  <ul class="limits">
+  <ul>
     <li><strong>It hasn't been scored on Philippine receipts.</strong> CORD is a corpus of Indonesian receipts, and that is what the photo test used. No Philippine accuracy figure appears anywhere on this page, because nobody has hand-checked a set yet.</li>
     <li><strong>It doesn't read handwriting.</strong> Printed receipts only.</li>
     <li><strong>It doesn't convert money.</strong> A receipt in dollars stays in dollars.</li>
