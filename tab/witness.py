@@ -26,6 +26,10 @@ MAX_EDGE = 1280
 SUBTOTAL_WORD = re.compile(
     r"s[uoa0]b[\s\-_.:,]*t[o0]?t|sub[\s\-_.:]*(tt|jml|jumlah)|\bs(ub)?[\s.]*ttl", re.I)
 
+# PPN, PB1 and pajak are what Indonesian receipts print for it.
+TAX_WORD = re.compile(
+    r"\btax|\bvat\b|\bgst\b|pajak|\bpjk|\bp\.?\s?p\.?\s?n\b|\bp\.?\s?b\.?\s?[1il]\b", re.I)
+
 
 def text_of(image: str | Path) -> str:
     """What the OCR engine sees, or "" when it is not installed."""
@@ -54,3 +58,13 @@ def consult(receipt: dict, text: str) -> tuple[dict, bool]:
     other = pdftext.parse(text)
     return out, (out.get("total") is not None
                  and all(other.get(f) == out.get(f) for f in MONEY))
+
+
+def both_agree(receipt: dict, text: str) -> bool:
+    """Same money from both readers, and no tax line that both of them missed.
+
+    Two readers that both leave the tax empty have not agreed that there is none:
+    that was 17 of the 19 wrong receipts the plain agreement would have added.
+    """
+    cleaned, agreed = consult(receipt, text)
+    return agreed and not (cleaned.get("vat_amount") is None and bool(TAX_WORD.search(text)))

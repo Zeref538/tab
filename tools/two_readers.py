@@ -2,8 +2,11 @@
 
     python tools/two_readers.py validation test
     python tools/two_readers.py train-sample100-seed1223 --drop train-0056.jpg
+    python tools/two_readers.py train-sample200-seed2412 --either
 
 "Saved" is the arithmetic verdict used on CORD, which labels no merchant or date.
+--either scores the second rule: file on the first reading's arithmetic, or on
+both readers agreeing. Its "before" is what TAB does today.
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from tab.checks import run as run_checks                                # noqa: E402
 from tab.eval import CORD_SCORED_FIELDS, arithmetic_verdict, compare    # noqa: E402
-from tab.witness import consult                                         # noqa: E402
+from tab.witness import both_agree, consult                             # noqa: E402
 from tools.compare_checks import mcnemar                                # noqa: E402
 
 
@@ -27,7 +30,7 @@ def load(path: str) -> dict[str, dict]:
         return {r["document"]: r for r in map(json.loads, fh)}
 
 
-def score(split: str, drop: list[str]) -> dict:
+def score(split: str, drop: list[str], either: bool = False) -> dict:
     predictions = load(f"results/predictions-cord-{split}.jsonl")
     gold = load(f"data/cord/labels-{split}.jsonl")
     text = load(f"results/ocr-text-cord-{split}.jsonl")
@@ -39,10 +42,12 @@ def score(split: str, drop: list[str]) -> dict:
     for d in documents:
         one = predictions[d]["receipt"]
         two, agreed = consult(one, text[d]["text"])
+        first, second = (arithmetic_verdict(run_checks(r)) == "commit" for r in (one, two))
+        sides = (((old, two, first), (new, two, first or both_agree(one, text[d]["text"]))) if either else
+                 ((old, one, first), (new, two, second or agreed)))
         right = []
-        for side, receipt, backed in ((old, one, False), (new, two, agreed)):
+        for side, receipt, saved in sides:
             fields = compare(receipt, gold[d]["labels"], CORD_SCORED_FIELDS)
-            saved = backed or arithmetic_verdict(run_checks(receipt)) == "commit"
             right.append(all(fields.values()))
             side["saved"] += saved
             side["saved, wrong total"] += saved and not fields["total"]
@@ -59,9 +64,10 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("splits", nargs="+")
     p.add_argument("--drop", nargs="*", default=[])
+    p.add_argument("--either", action="store_true", help="score the second rule")
     p.add_argument("--json", help="also write the result here")
     a = p.parse_args()
-    results = [score(s, a.drop) for s in a.splits]
+    results = [score(s, a.drop, a.either) for s in a.splits]
     for r in results:
         print(f"{r['split']}, n={r['n']}")
         for name, was in r["old"].items():

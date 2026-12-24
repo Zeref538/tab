@@ -113,9 +113,51 @@ CORD's label has no total, so any total read there is scored as wrong. The
 published 2% stays as it is, because leaving receipts out after seeing them is how
 a score gets flattering. It should be read as an upper limit.
 
-## Next
+## Second try: the rule, written before it was scored
 
-A version that keeps the first reading's verdict and adds two-reader agreement on
-top would have filed 67, 58 and 53 receipts on these sets, with 1, 2 and 2 wrong
-totals. That was worked out after the fact, so it needs a fresh CORD sample and,
-written first, a decision on how to count receipts whose label has no total.
+Written on 2026-12-24, before any receipt in the new sample was read or scored.
+
+A receipt is filed with no person if **either** is true:
+
+1. its arithmetic passes on the first reading, exactly as TAB does today, or
+2. both readers give the same subtotal, VAT, service charge, discount and total,
+   after an invented subtotal is cleared.
+
+One thing is new in the second line. When both readers leave the tax empty but the
+OCR text has a word for it (tax, VAT, PPN, PB1, pajak), that is a tax line both
+missed, not agreement, and the receipt goes to a person.
+
+The code is `both_agree()` in `tab/witness.py`. "Before" is what TAB does today.
+
+**On the 296 receipts already used** (validation, test, held-back 96):
+
+| | before | plain agreement | with the tax word |
+|---|---|---|---|
+| filed with no person | 110 | 178 | 161 |
+| filed with a wrong total | 4 | 5 | 5 |
+| filed with any wrong field | 23 | 42 | 26 |
+| share of the filed with any wrong field | 21% | 24% | 16% |
+
+These receipts are where the tax word came from, so this table proves nothing.
+Three more versions, which also looked for words like service, subtotal and
+discount, held back one or two more good receipts and caught no extra mistake.
+The one added wrong total is `train-0490`, whose label has no total.
+
+**The new sample.** 200 CORD train receipts drawn with seed 2412, none of them in the
+first 100. Ten are left out for looking like a used receipt or like each other (same
+hash and distance as in `ESCALATIONS.md`), so it is judged on 190:
+`train-0060` is kept and `train-0626` dropped, `train-0018` kept and `train-0679`
+dropped, `train-0639` kept and `train-0673` dropped. Also dropped: `train-0073`,
+`train-0115`, `train-0148`, `train-0234`, `train-0353`, `train-0578`, `train-0785`.
+
+**Receipts whose label has no total.** The total printed on the photograph is read by
+eye before any reader's answer is opened, and any other figure counts as a wrong total.
+It does not matter this time: 21 of the 800 train receipts have no total, 14 were still
+unused, and none of them landed in this sample. That is about a 1% chance. It was not
+redrawn, and it makes this sample slightly easier than the corpus.
+
+**The pass mark.** Scored once. It is used only if all three hold:
+
+- filed with no person goes up by at least 10 points,
+- the number filed with a wrong total does not go up,
+- of the receipts filed, the share with any wrong field does not go up.

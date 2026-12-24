@@ -49,6 +49,16 @@ def test_clearing_it_never_files_a_receipt_that_failed(ingest):
     assert row[0] is None
 
 
+@pytest.mark.parametrize("text, agree", [
+    ("Kopi Susu   23.000\nTotal   23.000", True),
+    ("Kopi Susu   23.000\nTotal   28.000", False),           # a different total
+    ("Kopi Susu   20.909\nPajak Resto\nTotal   23.000", False),   # a tax line both missed
+    ("", False),
+])
+def test_two_readers_agree_only_on_what_was_read(text, agree):
+    assert witness.both_agree(READ, text) is agree
+
+
 def test_a_crash_in_the_second_reader_keeps_the_first_reading(ingest):
     def boom(image):
         raise RuntimeError("no memory")
