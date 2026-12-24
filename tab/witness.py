@@ -2,9 +2,9 @@
 
 The vision model writes a subtotal on receipts that print none. An OCR engine
 reads the same photograph in about half a second on the processor, and if its
-text has no word like "subtotal" the figure is cleared. It never changes a total
-or which receipts are filed: letting it do that was tried and failed its pass
-mark. docs/TWO_READERS.md has the numbers for both.
+text has no word like "subtotal" the figure is cleared. When both readers have the
+same money, the receipt can be filed even if its sums did not pass. It never
+changes a total. docs/TWO_READERS.md has the numbers.
 
     pip install -e ".[ocr]"      # without it, nothing here runs
 """
@@ -26,9 +26,10 @@ MAX_EDGE = 1280
 SUBTOTAL_WORD = re.compile(
     r"s[uoa0]b[\s\-_.:,]*t[o0]?t|sub[\s\-_.:]*(tt|jml|jumlah)|\bs(ub)?[\s.]*ttl", re.I)
 
-# PPN, PB1 and pajak are what Indonesian receipts print for it.
+# PPN, PB1 and pajak are what Indonesian receipts print for it. No word end after
+# VAT, because Philippine ones print "VATable" and "VATSALES".
 TAX_WORD = re.compile(
-    r"\btax|\bvat\b|\bgst\b|pajak|\bpjk|\bp\.?\s?p\.?\s?n\b|\bp\.?\s?b\.?\s?[1il]\b", re.I)
+    r"\btax|\bv\.?a\.?t|\bgst\b|pajak|\bpjk|\bp\.?\s?p\.?\s?n\b|\bp\.?\s?b\.?\s?[1il]\b", re.I)
 
 
 def text_of(image: str | Path) -> str:
@@ -47,10 +48,9 @@ def invented_subtotal(receipt: dict, text: str) -> bool:
 
 
 def consult(receipt: dict, text: str) -> tuple[dict, bool]:
-    """The full rule that failed: (cleaned receipt, whether both readers agree).
+    """(cleaned receipt, whether both readers agree).
 
-    Kept because tools/two_readers.py reproduces the published result with it.
-    The pipeline uses invented_subtotal() only.
+    On its own this rule failed its pass mark. both_agree() is the one that files.
     """
     out = dict(receipt)
     if invented_subtotal(receipt, text):

@@ -1,9 +1,9 @@
 # TAB — Tally All Bills
 
 Point it at a pile of receipts. It reads each one, **checks that the numbers
-actually add up**, and appends a row to your ledger. When the arithmetic
-disagrees with itself, it does not guess — the receipt goes to a review queue
-with the doubtful field highlighted.
+actually add up**, and appends a row to your ledger. When they do not, and a
+second reader cannot confirm the money, it does not guess: the receipt goes to a
+review queue with the doubtful field highlighted.
 
 Everything runs on your machine. No receipt is uploaded anywhere.
 
@@ -40,7 +40,7 @@ local `qwen2.5vl:3b` model, on one laptop GPU:
 |---|---|
 | totals read correctly | **89 / 100** |
 | wrong totals caught by the arithmetic alone | **9 of 11** |
-| straight-through (no human needed) | **33%** |
+| straight-through on arithmetic alone (no human needed) | **33%** |
 | silent error rate (committed and wrong) | **2%** |
 | median time per receipt | 21.7s |
 
@@ -58,9 +58,11 @@ writes a subtotal on a receipt that prints none. With
 it cannot see. On 96 held-back receipts that took the subtotal from 51 right to
 73, and the receipts with every scored field right from 29 to 47.
 
-It does not decide what gets filed. Letting two agreeing readers file a receipt
-filed 53 of the 96 instead of 34, but wrong totals went from 1 to 3, so it failed
-the pass mark written before the test: [docs/TWO_READERS.md](docs/TWO_READERS.md).
+**Two readers with the same money can also file a receipt.** On 190 new receipts,
+arithmetic alone files 68. Adding the ones where both readers agree files 103, and
+neither has a wrong total. Of those 103, 19 have some other field wrong, about the
+same share as before. The rule and its pass mark were published before scoring, after
+an earlier version failed: [docs/TWO_READERS.md](docs/TWO_READERS.md).
 
 **These are Indonesian receipts.** They say nothing about Philippine VAT, TIN or
 OR numbers, and no such figure is claimed until a local labelled set exists.

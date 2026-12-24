@@ -166,6 +166,13 @@ def ingest_one(conn, path: str | Path, use_model: bool = True) -> Result:
     checks = run_checks(receipt)
     action, why = verdict(checks)
 
+    # Two readers with the same money stand in for sums that did not pass. They do
+    # not stand in for a missing merchant or a bad date. See docs/TWO_READERS.md.
+    named_and_dated = not any(c.failed for c in checks if c.name in ("total_sane", "date_sane"))
+    if (action != "commit" and named_and_dated
+            and witness.both_agree(receipt, meta.get("ocr_text", ""))):
+        action, why = "commit", f"both readers gave the same money ({why})"
+
     twin = store.find_soft_duplicate(conn, receipt, exclude_document_id=document_id)
     if twin is not None and action == "commit":
         # Same shop, same day, same amount. Might be a genuine second purchase,
