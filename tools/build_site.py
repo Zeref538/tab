@@ -225,6 +225,8 @@ def main(argv=None) -> int:
         "scoreboard": scoreboard,
         "ceiling": ceiling.get("5", {}),
         "readers": load_readers(),
+        "second": json.loads((RESULTS / "two-readers-second-190.json")
+                             .read_text(encoding="utf-8"))[0],
         "demo_url": DEMO_URL,
         "replay": record_replay(),
         "built": date.today().isoformat(),

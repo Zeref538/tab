@@ -41,13 +41,14 @@ something is wrong.
 | corpus | CORD v2 test split, n=100, Indonesian receipts |
 | model | `qwen2.5vl:3b` via Ollama, local, free, 21.7s median per receipt |
 | totals read correctly | 89/100, zero extraction failures |
-| straight-through rate | 33% needed no human at all |
+| straight-through rate | 33% needed no human at all, on arithmetic alone |
 | **silent error rate** | **2%** committed with a wrong total (9% counting any wrong field) |
 | escalation precision | 13.4% strict, 65.7% counting any wrong field |
 | the finding | **9 of the 11 misread totals were caught by arithmetic alone** |
 | second reader | OCR clears subtotals the model made up: 51 to 73 right on 96 held-back receipts |
+| two readers agree | on 190 new receipts, filed with no human goes from 68 to 103, with no wrong total in either |
 | ceiling | 91/100 gold-labelled receipts pass their own arithmetic, so ~9% can never go straight through |
-| size | 3,767 lines in `tab/`, 3 dependencies, 133 automated checks, 13 ADRs |
+| size | 3,777 lines in `tab/`, 3 dependencies, 148 automated checks, 14 ADRs |
 
 The three things that make it portfolio-worthy, in order:
 

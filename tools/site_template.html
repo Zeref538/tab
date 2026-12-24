@@ -671,7 +671,8 @@
     A local vision model proposes a structured receipt; deterministic Python decides.
     Seven arithmetic checks run three-state, pass, fail or skip, and a check that could
     not run has not passed. Model confidence is recorded and never read by anything that
-    decides. Rows that reconcile are committed to SQLite unattended; the rest escalate
+    decides. Rows that reconcile, or that two different readers read
+    the same, are committed to SQLite unattended; the rest escalate
     with the disputed field named.
   </p>
 
@@ -679,7 +680,7 @@
         <div><dt>Totals read right</dt><dd id="h-totals"></dd></div>
         <div><dt>Filed with no human</dt><dd id="h-through"></dd></div>
         <div><dt>Filed and wrong</dt><dd id="h-silent"></dd></div>
-        <div><dt>Tests</dt><dd>133</dd></div>
+        <div><dt>Tests</dt><dd>148</dd></div>
       </dl>
       <div class="side-cta">
         <a class="pill" id="try-live" href="__DEMO__">Try the live app</a>
@@ -693,7 +694,7 @@
       <ol class="steps">
         <li><span class="it">01</span><b>Route</b>A PDF with real text is parsed directly. No model, no OCR, nothing to be wrong about.</li>
         <li><span class="it">02</span><b>Check</b>Add the receipt back up seven ways. A check that could not run counts as skipped, never passed.</li>
-        <li><span class="it">03</span><b>Decide</b>Reconciles, it is filed. Disagrees, a person sees it with the bad line named.</li>
+        <li><span class="it">03</span><b>Decide</b>It adds up, or a second reader gets the same money: filed. Otherwise a person sees it with the bad line named.</li>
       </ol>
       <p class="caps try">One receipt, caught by arithmetic <span class="it">and nothing else</span></p>
       <div class="scorer">
@@ -743,6 +744,7 @@
       </table></div>
       <p class="small muted" id="unscored"></p>
       <div class="note" id="caveat"></div>
+      <div class="note" id="second"></div>
       <figure>
         <div class="legend" id="fate-legend"></div>
         <div id="fate"></div>
@@ -1139,6 +1141,16 @@ function drawBoard() {
     + (s.n - s.totals_correct) + " receipts whose total was misread, all but " + wrong + " "
     + "were held back for a person. That is the whole design in one line: "
     + "confidence comes from the arithmetic, never from the model.";
+
+  const two = DATA.second, was = two.old, now = two.new;
+  $("second").innerHTML =
+    "<b>A second reader files more without adding a wrong total.</b> On " + two.n
+    + " new receipts, the sums alone file " + was.saved + ". Also filing the ones where "
+    + "two different readers get the same money makes it " + now.saved + ". Wrong totals: "
+    + was["saved, wrong total"] + " before, " + now["saved, wrong total"] + " after. "
+    + "Of those " + now.saved + ", " + now["saved, any wrong field"] + " have another field wrong, "
+    + "about the same share as before. The rule was "
+    + "<a href='__REPO__/blob/main/docs/TWO_READERS.md'>published before it was scored</a>.";
 
   // Only shown once the demo is actually deployed and TAB_DEMO_URL was set at
   // build time. A "try it live" button that 404s is worse than no button.
