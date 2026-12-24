@@ -16,6 +16,8 @@ Images are downloaded, never committed — .gitignore excludes data/.
 
     python data/fetch_cord.py --split test
     python data/fetch_cord.py --split train --sample 100 --seed 1223
+    python data/fetch_cord.py --split train --sample 200 --seed 2412 \\
+        --exclude data/cord/labels-train-sample100-seed1223.jsonl
 """
 
 from __future__ import annotations
@@ -169,16 +171,23 @@ def _api_rows(split: str):
 ROWS_IN = {"train": 800, "validation": 100, "test": 100}
 
 
-def fetch(split: str, limit: int | None,
-          sample: int | None = None, seed: int = 0) -> None:
+def draw(split: str, sample: int, seed: int, exclude: list[str] = ()) -> set[int]:
+    """Row numbers drawn at random, never one named in an `exclude` labels file."""
+    used = {json.loads(line)["document"] for path in exclude
+            for line in Path(path).read_text(encoding="utf-8").splitlines()}
+    free = [i for i in range(ROWS_IN[split]) if f"{split}-{i:04d}.jpg" not in used]
+    return set(random.Random(seed).sample(free, sample))
+
+
+def fetch(split: str, limit: int | None, sample: int | None = None,
+          seed: int = 0, exclude: list[str] = ()) -> None:
     """`sample` draws that many rows of the split at random, reproducibly, and
     names the labels after the draw so it cannot pass for the whole split."""
     images = OUT / "images"
     images.mkdir(parents=True, exist_ok=True)
     tag = split if sample is None else f"{split}-sample{sample}-seed{seed}"
     labels_path = OUT / f"labels-{tag}.jsonl"
-    picked = (None if sample is None else
-              set(random.Random(seed).sample(range(ROWS_IN[split]), sample)))
+    picked = None if sample is None else draw(split, sample, seed, exclude)
     rows = _parquet_rows(split) if split == "train" else _api_rows(split)
 
     written = 0
@@ -219,5 +228,7 @@ if __name__ == "__main__":
     p.add_argument("--sample", type=int, default=None,
                    help="a random N of the split instead of all of it")
     p.add_argument("--seed", type=int, default=0, help="seed for --sample")
+    p.add_argument("--exclude", nargs="*", default=[], metavar="LABELS",
+                   help="labels files whose receipts --sample must not draw again")
     a = p.parse_args()
-    fetch(a.split, a.limit, a.sample, a.seed)
+    fetch(a.split, a.limit, a.sample, a.seed, a.exclude)
