@@ -160,11 +160,13 @@ cropped, and zoomable — someone is trying to read a faded thermal total, and a
 thumbnail makes the whole screen pointless. The extracted value sits beside the
 image, never on top of it.
 
-## 8. The public page
+## 8. The website
 
-Same tokens, different job: it has ten seconds. One receipt, one row building,
-one field lighting up amber. Then the scoreboard, where straight-through rate
-and silent error rate are the same size, in the same weight, side by side.
+It has its own look, in `tools/site/site.css`, because its job is different: it
+has ten seconds. The idea is a bookkeeper's two pens on white till paper. Blue ink
+means the numbers add up and red ink means one doesn't, and neither colour is used
+for anything else. The receipt on the front page is the only thing that moves.
 
-Making the good number bigger than the honest one would be a design decision
+How much gets filed and how much gets filed wrong are drawn on one bar at one
+scale. Making the good number bigger than the honest one would be a design decision
 about truth, and the answer is no.

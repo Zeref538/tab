@@ -3,20 +3,10 @@
 *Paste this whole file into a session working in the `Portfolio` repo. It is
 self-contained: what the project is, the verified numbers, and the exact edits.*
 
-## Blocked until one thing changes
+## Where it lives
 
-`Zeref538/tab` is **private**, so there is no GitHub Pages demo — the API refuses
-it: *"Your current plan does not support GitHub Pages for this repository."*
-The page itself is built and committed at `docs/index.html`.
-
-Adding the card now would publish a link to a 404. Make the repo public first:
-
-```bash
-gh repo edit Zeref538/tab --visibility public --accept-visibility-change-consequences
-gh api -X POST repos/Zeref538/tab/pages -f "source[branch]=main" -f "source[path]=/docs"
-```
-
-Then the demo URL below works. Receipts are personal data, but none are in the
+The repo is public and the website is https://tab-receipts.vercel.app, built from `site/`.
+Receipts are personal data, but none are in the
 repo — `.gitignore` keeps every image out and the sample PDFs are generated.
 
 ## What TAB is
@@ -65,8 +55,8 @@ The three things that make it portfolio-worthy, in order:
    BIR-style VAT breakdown, so no Philippine or VAT accuracy figure is published
    anywhere — and there is a test that fails if one appears on the public page.
 
-**Links:** repo https://github.com/Zeref538/tab · live case study
-https://zeref538.github.io/tab/ *(both need the repo made public first)*
+**Links:** repo https://github.com/Zeref538/tab · website
+https://tab-receipts.vercel.app
 
 ---
 
@@ -118,7 +108,7 @@ Originals in `Portfolio/source-assets/TAB/`. All are regenerable:
       "/projects/tab-4.jpg",
     ],
     link: "https://github.com/Zeref538/tab",
-    demo: "https://zeref538.github.io/tab/",
+    demo: "https://tab-receipts.vercel.app",
     demoLabel: "scoreboard & replay",
     highlights: [
       "Built the whole thing on the premise that a model saying \"95% sure\" means nothing, then measured whether that was true: of 11 receipts whose total qwen2.5vl:3b read wrong, plain arithmetic caught 9 without knowing anything about receipts: a 2% silent error rate, and the number the entire design rests on",

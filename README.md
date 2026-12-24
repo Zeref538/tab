@@ -5,7 +5,12 @@ actually add up**, and appends a row to your ledger. When they do not, and a
 second reader cannot confirm the money, it does not guess: the receipt goes to a
 review queue with the doubtful field highlighted.
 
-Everything runs on your machine. No receipt is uploaded anywhere.
+Installed, everything runs on your machine and no receipt is uploaded anywhere. The
+online demo is the exception: it sends your photo to a server, which reads it and
+deletes it.
+
+**[Change a receipt and watch it get caught](https://tab-receipts.vercel.app)** ·
+[all the numbers](https://tab-receipts.vercel.app/numbers) · [try it on a photo](https://tab-demo.onrender.com)
 
 > **Status: it runs end to end, with a review screen.** Point it at a folder,
 > fix what it flags, get a CSV. Leave `tab watch` running and it reads each receipt as it
@@ -34,7 +39,7 @@ what separates this from a wrapper around an OCR call.
 ## What it does so far, measured
 
 On **100 photographed Indonesian receipts** (CORD test split), with the free
-local `qwen2.5vl:3b` model, on one laptop GPU:
+local `qwen2.5vl:3b` model, on one home graphics card:
 
 | | |
 |---|---|
@@ -165,17 +170,18 @@ model. `itemised.pdf` is the one worth opening in `tab review` — its basket is
 read line by line, and the strongest check TAB has is the one asking whether
 those lines add up to the printed subtotal.
 
-The public page — the scoreboard and a replay of a real run — is generated,
-never edited:
+The website, <https://tab-receipts.vercel.app>, is in `site/`. Its two pages are generated
+from `tools/site/`, never edited:
 
 ```bash
-python tools/build_site.py     # writes docs/index.html
+python tools/build_site.py     # writes site/
 python tools/screenshot.py     # writes build/shots/*.png
 ```
 
-Both read from `results/`, so a figure on that page cannot drift from the run
-that produced it. There is a test that fails if anyone types a percentage into
-the template.
+The figures come from `results/`, so a figure on those pages cannot drift from the
+run that produced it. There is a test that fails if anyone types a percentage into
+a template, and another that holds the receipt you can edit on the front page to
+the same checks as `tab/checks.py`. Vercel serves the folder as it is.
 
 To reproduce the measured numbers:
 

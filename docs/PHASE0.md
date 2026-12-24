@@ -27,7 +27,7 @@ The kill rule did not fire. Scope does not need to shrink to clean PDFs.
 ## Gate A — can a free local model read a photograph at all?
 
 **Yes.** 89 of 100 totals read correctly, zero extraction failures, median 21.7
-seconds per receipt on this laptop GPU.
+seconds per receipt on one home graphics card.
 
 | field | accuracy |
 |---|---|
