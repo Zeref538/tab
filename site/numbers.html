@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All the numbers: TAB</title>
+<meta name="description" content="Every test result behind TAB, including the ones that look bad, with the receipts that broke it and how to run it yourself.">
+<link rel="canonical" href="https://tab-receipts.vercel.app/numbers">
+<meta property="og:type" content="website">
+<meta property="og:title" content="All the numbers: TAB">
+<meta property="og:description" content="Every test result behind TAB, including the ones that look bad, with the receipts that broke it and how to run it yourself.">
+<meta property="og:url" content="https://tab-receipts.vercel.app/numbers">
+<meta property="og:image" content="https://tab-receipts.vercel.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b34d6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-pass" viewBox="0 0 20 20"><path d="M3.5 11.2c1.6 1 2.8 2.5 3.7 4.3C9.3 10.3 12.4 6.7 16.7 4"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 20 20"><path d="M4.5 4.3c3.6 3.2 7 6.9 10.8 11.5M15.8 4.2C11.9 7.9 8.3 11.7 4.6 16"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 20 20"><path d="M4.5 10.2c3.7-.4 7.3-.4 11-.1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></symbol>
+  <symbol id="u" viewBox="0 0 12 16"><path d="M1 .8h10v13.4l-1.7-1.2L7.7 14.2 6 13l-1.7 1.2L2.7 13 1 14.2z"/></symbol>
+  <symbol id="u-off" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.5 7.2h5"/></symbol>
+  <symbol id="u-miss" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.8 5l4.4 4.6M8.2 5L3.8 9.6"/></symbol>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/">TAB<span class="sr">, home page</span></a>
+    <nav id="menu" popover aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#results">Results</a>
+      <a href="/#limits">Limits</a>
+      <a href="/#install">Install</a>
+      <a href="/numbers" aria-current="page">All the numbers</a>
+      <a href="https://github.com/Zeref538/tab">GitHub</a>
+    </nav>
+    <button class="icon" id="theme" type="button" aria-label="Switch between light and dark" hidden><svg><use href="#i-theme"/></svg></button>
+    <a class="button small" href="https://tab-demo.onrender.com">Try the demo</a>
+    <button class="icon burger" type="button" popovertarget="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap doc">
+  <aside>
+    <nav aria-label="On this page">
+      <a href="#tests">The two tests</a>
+      <a href="#filing">What got filed</a>
+      <a href="#fields">Amount by amount</a>
+      <a href="#first">The first 100</a>
+      <a href="#readers">Three readers</a>
+      <a href="#recorded">Six receipts, start to end</a>
+      <a href="#broke">What broke</a>
+      <a href="#doubt">Reasons to doubt it</a>
+      <a href="#again">Run it yourself</a>
+    </nav>
+  </aside>
+  <article>
+    <h1>All the numbers</h1>
+    <p class="lead">Every figure here is copied by a script from the result files in the repository. A test checks that this page matches those files.</p>
+
+    <section id="tests">
+      <h2>The two tests</h2>
+      <p>Both use photographs from CORD, a public set of receipts with the right answers attached. CORD is a corpus of Indonesian receipts. No Philippine accuracy figure appears anywhere on this page.</p>
+      <ul>
+        <li><strong>The first test: 100 receipts.</strong> It measured one reader and the sums. These receipts later helped design the two-reader rule, so they can't be used to grade it.</li>
+        <li><strong>The second test: 190 receipts.</strong> The two-reader rule was settled first, then run once on receipts nothing had been tuned on. The numbers on the front page come from this one.</li>
+      </ul>
+      <p>An amount counts as right only if it matches the printed one exactly. Most of these photos hide the shop's name and the date, so those two checks are left out of the scoring.</p>
+    </section>
+
+    <section id="filing">
+      <h2>What got filed, out of 190</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="What got filed out of 190 receipts, by rule"><table><caption class="sr">What got filed out of 190 receipts, by rule</caption><thead><tr><td></td><th scope="col">Sums alone</th><th scope="col">Sums, or two readers</th></tr></thead>
+<tbody>
+<tr><th scope="row">Filed by itself</th><td>68<small>36% of 190</small></td><td>103<small>54% of 190</small></td></tr>
+<tr><th scope="row">Filed with a wrong total</th><td>0<small>0% of filed</small></td><td>0<small>0% of filed</small></td></tr>
+<tr><th scope="row">Filed with another amount wrong</th><td>13<small>19% of filed</small></td><td>19<small>18% of filed</small></td></tr>
+<tr><th scope="row">Filed with every amount right</th><td>55<small>81% of filed</small></td><td>84<small>82% of filed</small></td></tr>
+<tr><th scope="row">Held for a person</th><td>122</td><td>87</td></tr>
+</tbody></table></div>
+      <p>The second reader added 35 receipts and no wrong totals. The share of filed receipts with some other amount wrong went from 19% to 18%, which is too small a change to call better.</p>
+    </section>
+
+    <section id="fields">
+      <h2>Amount by amount, out of 190</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Accuracy, precision and recall for each amount, 190 receipts"><table><caption class="sr">Accuracy, precision and recall for each amount, 190 receipts</caption><thead><tr><td></td><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead>
+<tbody>
+<tr><th scope="row">Total</th><td>87%<small>165 of 190</small></td><td>87%<small>165 of 189</small></td><td>87%<small>165 of 190</small></td></tr>
+<tr><th scope="row">Subtotal</th><td>83%<small>157 of 190</small></td><td>88%<small>95 of 108</small></td><td>75%<small>95 of 126</small></td></tr>
+<tr><th scope="row">Tax</th><td>76%<small>145 of 190</small></td><td>78%<small>52 of 67</small></td><td>56%<small>52 of 93</small></td></tr>
+<tr><th scope="row">Service charge</th><td>94%<small>178 of 190</small></td><td>83%<small>19 of 23</small></td><td>70%<small>19 of 27</small></td></tr>
+<tr><th scope="row">Discount</th><td>94%<small>178 of 190</small></td><td>33%<small>4 of 12</small></td><td>40%<small>4 of 10</small></td></tr>
+</tbody></table></div>
+      <ul>
+        <li><strong>Accuracy</strong> is how often TAB's answer matched the receipt, counting "this isn't printed" as an answer.</li>
+        <li><strong>Precision</strong> asks: when TAB wrote an amount down, was it right?</li>
+        <li><strong>Recall</strong> asks: when an amount was printed, did TAB get it?</li>
+      </ul>
+      <p>The discount row is weak and also thin. Only 10 of these receipts had a discount, so one receipt moves its score a lot.</p>
+    </section>
+
+    <section id="first">
+      <h2>The first 100</h2>
+      <p>This test had one reader, the photo model <code>qwen2.5vl:3b</code>, and filed on the sums alone.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="The first test, 100 receipts"><table><caption class="sr">The first test, 100 receipts</caption><thead><tr><td></td><th scope="col">Out of 100</th></tr></thead>
+<tbody>
+<tr><th scope="row">Total read right</th><td>89</td></tr>
+<tr><th scope="row">Subtotal read right</th><td>66</td></tr>
+<tr><th scope="row">Tax read right</th><td>83</td></tr>
+<tr><th scope="row">Service charge read right</th><td>94</td></tr>
+<tr><th scope="row">Discount read right</th><td>93</td></tr>
+<tr><th scope="row">Filed by itself</th><td>33</td></tr>
+<tr><th scope="row">Filed with a wrong total</th><td>2</td></tr>
+<tr><th scope="row">Filed with any amount wrong</th><td>9</td></tr>
+<tr><th scope="row">Misread totals it stopped</th><td>9 of 11</td></tr>
+</tbody></table></div>
+      <p>The filing rate and the wrong-total rate sit in one table on purpose. A tool that files everything looks quick until you see what it filed.</p>
+      <p>Not every correct receipt adds up. By CORD's own answers, only 91 of these 100 receipts have sums that work, so a rule built on sums can't file the rest however well it reads.</p>
+    </section>
+
+    <section id="readers">
+      <h2>Three readers, same 100 photos</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Three readers on the same 100 photos"><table><caption class="sr">Three readers on the same 100 photos</caption><thead><tr><td></td><th scope="col">Totals right</th><th scope="col">Filed</th><th scope="col">Filed with any amount wrong</th><th scope="col">Seconds, middle photo</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>qwen2.5vl:3b</code><small>the one TAB uses</small></th><td>89</td><td>33</td><td>9</td><td>21.7</td></tr>
+<tr><th scope="row"><code>qwen2.5vl:7b</code></th><td>92</td><td>54</td><td>15</td><td>38.4</td></tr>
+<tr><th scope="row"><code>rapidocr-ppocrv6</code></th><td>73</td><td>21</td><td>3</td><td>0.7</td></tr>
+</tbody></table></div>
+      <p>The bigger model reads better and files more, but it takes longer and files more receipts with something wrong. The small one ships. The text reader is quick and weak alone, so it became the second opinion.</p>
+    </section>
+
+    <section id="recorded">
+      <h2>Six receipts, start to end</h2>
+      <p>These are made-up PDFs. A script fed them to TAB when this page was built and wrote down what it decided. The photo model was off, which is why the scan could not be read.</p>
+<ol class="recorded">
+<li data-verdict="commit"><p class="stamp">Filed</p><div><p><code>clean.pdf</code></p><p><b>SM SUPERMARKET</b>, ₱1,190.00. 4 arithmetic checks passed.</p><details><summary>What TAB checked</summary><ul class="checks">
+<li data-check="total_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Shop and total are there<small></small></span></li>
+<li data-check="date_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>The date is real<small></small></span></li>
+<li data-check="line_math" data-state="skip"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr">Could not run: </span>Each line multiplies<small>no line has quantity, unit price and amount</small></span></li>
+<li data-check="item_sum" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Items reach the subtotal<small></small></span></li>
+<li data-check="vat_split" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax parts fit the subtotal<small></small></span></li>
+<li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
+<li data-check="total_math" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Parts reach the total<small></small></span></li>
+</ul></details></div></li>
+<li data-verdict="commit"><p class="stamp">Filed</p><div><p><code>restaurant.pdf</code></p><p><b>MANG INASAL</b>, ₱1,232.00. 3 arithmetic checks passed.</p><details><summary>What TAB checked</summary><ul class="checks">
+<li data-check="total_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Shop and total are there<small></small></span></li>
+<li data-check="date_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>The date is real<small></small></span></li>
+<li data-check="line_math" data-state="skip"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr">Could not run: </span>Each line multiplies<small>no line has quantity, unit price and amount</small></span></li>
+<li data-check="item_sum" data-state="skip"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr">Could not run: </span>Items reach the subtotal<small>no line amounts, or nothing to compare them to</small></span></li>
+<li data-check="vat_split" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax parts fit the subtotal<small></small></span></li>
+<li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
+<li data-check="total_math" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Parts reach the total<small></small></span></li>
+</ul></details></div></li>
+<li data-verdict="held"><p class="stamp">Held</p><div><p><code>bad-line-math.pdf</code></p><p><b>JOLLIBEE</b>, ₱314.00. Line 3: 3.0 × ₱30.00 is ₱90.00, but the line reads ₱80.00.</p><details><summary>What TAB checked</summary><ul class="checks">
+<li data-check="total_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Shop and total are there<small></small></span></li>
+<li data-check="date_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>The date is real<small></small></span></li>
+<li data-check="line_math" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Each line multiplies<small>line 3: 3.0 × ₱30.00 is ₱90.00, but the line reads ₱80.00</small></span></li>
+<li data-check="item_sum" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Items reach the subtotal<small>items add up to ₱304.00 but the subtotal says ₱314.00. Difference: ₱10.00</small></span></li>
+<li data-check="vat_split" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax parts fit the subtotal<small></small></span></li>
+<li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
+<li data-check="total_math" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Parts reach the total<small></small></span></li>
+</ul></details></div></li>
+<li data-verdict="held"><p class="stamp">Held</p><div><p><code>wrong-total.pdf</code></p><p><b>SM SUPERMARKET</b>, ₱1,190.50. The parts add up to ₱1,190.00 but the receipt says ₱1,190.50. Difference: ₱0.50.</p><details><summary>What TAB checked</summary><ul class="checks">
+<li data-check="total_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Shop and total are there<small></small></span></li>
+<li data-check="date_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>The date is real<small></small></span></li>
+<li data-check="line_math" data-state="skip"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr">Could not run: </span>Each line multiplies<small>no line has quantity, unit price and amount</small></span></li>
+<li data-check="item_sum" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Items reach the subtotal<small></small></span></li>
+<li data-check="vat_split" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax parts fit the subtotal<small></small></span></li>
+<li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
+<li data-check="total_math" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Parts reach the total<small>the parts add up to ₱1,190.00 but the receipt says ₱1,190.50. Difference: ₱0.50</small></span></li>
+</ul></details></div></li>
+<li data-verdict="held"><p class="stamp">Not read</p><div><p><code>scanned.pdf</code></p><p>PDF has no text layer and the model is switched off.</p></div></li>
+<li data-verdict="skipped"><p class="stamp">Skipped</p><div><p><code>clean-again.pdf</code></p><p>These exact bytes have been imported before.</p></div></li>
+</ol>
+    </section>
+
+    <section id="broke">
+      <h2>What broke, and what changed</h2>
+      <dl class="broke">
+        <div><dt>Reading a bad receipt twice didn't help</dt>
+          <dd>TAB used to ask the same model to look again when the sums failed. It was built, measured and turned off. All those second looks changed one decision and nearly doubled the time. <a href="https://github.com/Zeref538/tab/blob/main/docs/adr/0011-the-retry-was-built-measured-and-turned-off.md">Decision note 11</a></dd></div>
+        <div><dt>A different reader did</dt>
+          <dd>Two readers that work differently rarely make the same mistake. When both see the same money, TAB now files the receipt even if the printed sums don't work. <a href="https://github.com/Zeref538/tab/blob/main/docs/adr/0014-two-readers-with-the-same-money-can-file.md">Decision note 14</a></dd></div>
+        <div><dt>Labels came back misspelled</dt>
+          <dd>The text reader returned "Sabtotal" and "UAI Amount". TAB now matches a label to the closest one it knows instead of asking for an exact match.</dd></div>
+        <div><dt>Memory climbed with every photo</dt>
+          <dd>Nothing was leaking. Python was slow to throw away used pictures, and one explicit clean-up after each receipt fixed it.</dd></div>
+        <div><dt>The model's own confidence was no use</dt>
+          <dd>A model can be sure and wrong. TAB never decides anything on it. It looks at the sums and at a second reader instead. <a href="https://github.com/Zeref538/tab/blob/main/docs/adr/0003-confidence-from-checks-not-the-model.md">Decision note 3</a></dd></div>
+      </dl>
+    </section>
+
+    <section id="doubt">
+      <h2>Reasons to doubt it</h2>
+      <ul>
+        <li><strong>No wrong totals in 103 is not proof of none.</strong> The true rate could still be about 3%.</li>
+        <li><strong>It has happened before.</strong> On the receipts used to design the two-reader rule, the rule added one wrong total. Those are left out of the 190 because the rule had already seen them.</li>
+        <li><strong>6 of the 35 extra receipts had another amount wrong.</strong> Their totals were right.</li>
+        <li><strong>CORD has no Philippine tax lines.</strong> It has no VATable sales, TIN or OR number, so those parts have only been tested on made-up receipts.</li>
+      </ul>
+    </section>
+
+    <section id="again">
+      <h2>Run it yourself</h2>
+      <p>Try it without any model, on the made-up receipts:</p>
+<div class="code"><pre tabindex="0"><code>git clone https://github.com/Zeref538/tab
+cd tab
+pip install -e .
+python tests/fixtures.py
+python -m tab ingest tests/fixtures --no-model
+python -m tab review</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+      <p>Download the first test set and check that its answers add up, then score the saved readings again:</p>
+<div class="code"><pre tabindex="0"><code>python data/fetch_cord.py --split test
+python -m tab.eval --corpus cord --split test --gold-ceiling
+python -m tab.eval --corpus cord --split test --rescore --markdown</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+      <p>The write-up of the second test is <a href="https://github.com/Zeref538/tab/blob/main/docs/TWO_READERS.md">TWO_READERS.md</a>, and the counts behind this page are in <a href="https://github.com/Zeref538/tab/tree/main/results">results</a>.</p>
+    </section>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="author">
+      <img src="/img/john.jpg" alt="" width="64" height="64" loading="lazy">
+      <p><strong>Built by John Andrei Martinez</strong>
+      A computer science student in the Philippines who builds and measures AI tools.</p>
+    </div>
+    <ul>
+      <li><a href="https://tab-demo.onrender.com">Demo</a></li>
+      <li><a href="https://github.com/Zeref538/tab">Source code</a></li>
+      <li><a href="https://github.com/Zeref538/tab/tree/main/results">Raw results</a></li>
+      <li><a href="https://github.com/Zeref538/tab/tree/main/docs/adr">Decision notes</a></li>
+      <li><a href="https://johnandrei.vercel.app">Portfolio</a></li>
+      <li><a href="https://zeref538.github.io/liitllm/">LiitLLM, another project</a></li>
+    </ul>
+    <p class="fine">Test photographs: CORD, by Naver Clova, CC BY 4.0. Every receipt pictured or typed on this site is made up, including the ones with a real shop's name. The site stores nothing about you except your light or dark choice, and that stays in your browser.</p>
+  </div>
+</footer>
+</body>
+</html>

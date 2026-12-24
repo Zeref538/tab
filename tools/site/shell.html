@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="{{site}}/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b34d6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-pass" viewBox="0 0 20 20"><path d="M3.5 11.2c1.6 1 2.8 2.5 3.7 4.3C9.3 10.3 12.4 6.7 16.7 4"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 20 20"><path d="M4.5 4.3c3.6 3.2 7 6.9 10.8 11.5M15.8 4.2C11.9 7.9 8.3 11.7 4.6 16"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 20 20"><path d="M4.5 10.2c3.7-.4 7.3-.4 11-.1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></symbol>
+  <symbol id="u" viewBox="0 0 12 16"><path d="M1 .8h10v13.4l-1.7-1.2L7.7 14.2 6 13l-1.7 1.2L2.7 13 1 14.2z"/></symbol>
+  <symbol id="u-off" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.5 7.2h5"/></symbol>
+  <symbol id="u-miss" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.8 5l4.4 4.6M8.2 5L3.8 9.6"/></symbol>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/">TAB<span class="sr">, home page</span></a>
+    <nav id="menu" popover aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#results">Results</a>
+      <a href="/#limits">Limits</a>
+      <a href="/#install">Install</a>
+      <a href="/numbers"{{numbers_current}}>All the numbers</a>
+      <a href="{{repo}}">GitHub</a>
+    </nav>
+    <button class="icon" id="theme" type="button" aria-label="Switch between light and dark" hidden><svg><use href="#i-theme"/></svg></button>
+    <a class="button small" href="{{demo}}">Try the demo</a>
+    <button class="icon burger" type="button" popovertarget="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main id="main">
+{{main}}
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="author">
+      <img src="/img/john.jpg" alt="" width="64" height="64" loading="lazy">
+      <p><strong>Built by John Andrei Martinez</strong>
+      A computer science student in the Philippines who builds and measures AI tools.</p>
+    </div>
+    <ul>
+      <li><a href="{{demo}}">Demo</a></li>
+      <li><a href="{{repo}}">Source code</a></li>
+      <li><a href="{{repo}}/tree/main/results">Raw results</a></li>
+      <li><a href="{{repo}}/tree/main/docs/adr">Decision notes</a></li>
+      <li><a href="https://johnandrei.vercel.app">Portfolio</a></li>
+      <li><a href="https://zeref538.github.io/liitllm/">LiitLLM, another project</a></li>
+    </ul>
+    <p class="fine">Test photographs: CORD, by Naver Clova, CC BY 4.0. Every receipt pictured or typed on this site is made up, including the ones with a real shop's name. The site stores nothing about you except your light or dark choice, and that stays in your browser.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<div class="wrap doc">
+  <aside>
+    <nav aria-label="On this page">
+      <a href="#tests">The two tests</a>
+      <a href="#filing">What got filed</a>
+      <a href="#fields">Amount by amount</a>
+      <a href="#first">The first 100</a>
+      <a href="#readers">Three readers</a>
+      <a href="#recorded">Six receipts, start to end</a>
+      <a href="#broke">What broke</a>
+      <a href="#doubt">Reasons to doubt it</a>
+      <a href="#again">Run it yourself</a>
+    </nav>
+  </aside>
+  <article>
+    <h1>All the numbers</h1>
+    <p class="lead">Every figure here is copied by a script from the result files in the repository. A test checks that this page matches those files.</p>
+
+    <section id="tests">
+      <h2>The two tests</h2>
+      <p>Both use photographs from CORD, a public set of receipts with the right answers attached. CORD is a corpus of Indonesian receipts. No Philippine accuracy figure appears anywhere on this page.</p>
+      <ul>
+        <li><strong>The first test: {{first_n}} receipts.</strong> It measured one reader and the sums. These receipts later helped design the two-reader rule, so they can't be used to grade it.</li>
+        <li><strong>The second test: {{n}} receipts.</strong> The two-reader rule was settled first, then run once on receipts nothing had been tuned on. The numbers on the front page come from this one.</li>
+      </ul>
+      <p>An amount counts as right only if it matches the printed one exactly. Most of these photos hide the shop's name and the date, so those two checks are left out of the scoring.</p>
+    </section>
+
+    <section id="filing">
+      <h2>What got filed, out of {{n}}</h2>
+{{table_filing}}
+      <p>The second reader added {{more_filed}} receipts and {{more_wrong_words}} wrong totals. The share of filed receipts with some other amount wrong went from {{old_other_share}} to {{new_other_share}}, which is too small a change to call better.</p>
+    </section>
+
+    <section id="fields">
+      <h2>Amount by amount, out of {{n}}</h2>
+{{table_fields}}
+      <ul>
+        <li><strong>Accuracy</strong> is how often TAB's answer matched the receipt, counting "this isn't printed" as an answer.</li>
+        <li><strong>Precision</strong> asks: when TAB wrote an amount down, was it right?</li>
+        <li><strong>Recall</strong> asks: when an amount was printed, did TAB get it?</li>
+      </ul>
+      <p>The discount row is weak and also thin. Only {{discount_printed}} of these receipts had a discount, so one receipt moves its score a lot.</p>
+    </section>
+
+    <section id="first">
+      <h2>The first 100</h2>
+      <p>This test had one reader, the photo model <code>{{first_model}}</code>, and filed on the sums alone.</p>
+{{table_first}}
+      <p>The filing rate and the wrong-total rate sit in one table on purpose. A tool that files everything looks quick until you see what it filed.</p>
+      <p>Not every correct receipt adds up. By CORD's own answers, only {{ceiling}} of these {{first_n}} receipts have sums that work, so a rule built on sums can't file the rest however well it reads.</p>
+    </section>
+
+    <section id="readers">
+      <h2>Three readers, same {{first_n}} photos</h2>
+{{table_readers}}
+      <p>The bigger model reads better and files more, but it takes longer and files more receipts with something wrong. The small one ships. The text reader is quick and weak alone, so it became the second opinion.</p>
+    </section>
+
+    <section id="recorded">
+      <h2>Six receipts, start to end</h2>
+      <p>These are made-up PDFs. A script fed them to TAB when this page was built and wrote down what it decided. The photo model was off, which is why the scan could not be read.</p>
+{{recorded}}
+    </section>
+
+    <section id="broke">
+      <h2>What broke, and what changed</h2>
+      <dl class="broke">
+        <div><dt>Reading a bad receipt twice didn't help</dt>
+          <dd>TAB used to ask the same model to look again when the sums failed. It was built, measured and turned off. All those second looks changed one decision and nearly doubled the time. <a href="{{repo}}/blob/main/docs/adr/0011-the-retry-was-built-measured-and-turned-off.md">Decision note 11</a></dd></div>
+        <div><dt>A different reader did</dt>
+          <dd>Two readers that work differently rarely make the same mistake. When both see the same money, TAB now files the receipt even if the printed sums don't work. <a href="{{repo}}/blob/main/docs/adr/0014-two-readers-with-the-same-money-can-file.md">Decision note 14</a></dd></div>
+        <div><dt>Labels came back misspelled</dt>
+          <dd>The text reader returned "Sabtotal" and "UAI Amount". TAB now matches a label to the closest one it knows instead of asking for an exact match.</dd></div>
+        <div><dt>Memory climbed with every photo</dt>
+          <dd>Nothing was leaking. Python was slow to throw away used pictures, and one explicit clean-up after each receipt fixed it.</dd></div>
+        <div><dt>The model's own confidence was no use</dt>
+          <dd>A model can be sure and wrong. TAB never decides anything on it. It looks at the sums and at a second reader instead. <a href="{{repo}}/blob/main/docs/adr/0003-confidence-from-checks-not-the-model.md">Decision note 3</a></dd></div>
+      </dl>
+    </section>
+
+    <section id="doubt">
+      <h2>Reasons to doubt it</h2>
+      <ul>
+        <li><strong>No wrong totals in {{filed}} is not proof of none.</strong> The true rate could still be about {{upper}}.</li>
+        <li><strong>It has happened before.</strong> On the receipts used to design the two-reader rule, the rule added one wrong total. Those are left out of the {{n}} because the rule had already seen them.</li>
+        <li><strong>{{more_other_wrong}} of the {{more_filed}} extra receipts had another amount wrong.</strong> Their totals were right.</li>
+        <li><strong>CORD has no Philippine tax lines.</strong> It has no VATable sales, TIN or OR number, so those parts have only been tested on made-up receipts.</li>
+      </ul>
+    </section>
+
+    <section id="again">
+      <h2>Run it yourself</h2>
+      <p>Try it without any model, on the made-up receipts:</p>
+{{code_try}}
+      <p>Download the first test set and check that its answers add up, then score the saved readings again:</p>
+{{code_score}}
+      <p>The write-up of the second test is <a href="{{repo}}/blob/main/docs/TWO_READERS.md">TWO_READERS.md</a>, and the counts behind this page are in <a href="{{repo}}/tree/main/results">results</a>.</p>
+    </section>
+  </article>
+</div>

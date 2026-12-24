@@ -1,45 +1,47 @@
-"""Build the public page: docs/index.html.
+"""Build the public site: every page in site/.
 
     python tools/build_site.py
 
-Two things go on that page and neither is typed by hand.
+No figure on those pages is typed by hand.
 
-The **scoreboard** is read from `results/scoreboard-cord-test.json`, which
-`python -m tab.eval` writes. A number on a portfolio page that was retyped from
-a terminal is a number that will be wrong within a month, and wrong in the
+The **scores** are read from the files in `results/`, which `python -m tab.eval`
+and `tools/two_readers.py` write. A number on a portfolio page that was retyped
+from a terminal is a number that will be wrong within a month, and wrong in the
 flattering direction.
 
-The **replay** is recorded here and now, by actually ingesting the sample
-receipts and reading back what the ledger decided. Nobody writes the script for
-it: if the software changes its mind about a receipt, the page changes with it.
-That is the point of ADR 0004 — receipts never leave the machine, so the public
-page shows a recording of a real run rather than offering an upload box.
+The **six receipts** on the numbers page are recorded here and now, by actually
+ingesting the samples and reading back what the ledger decided. If the software
+changes its mind about a receipt, the page changes with it.
 
-Output is one self-contained file. No fetch, no CDN, so it works over file://
-as well as over GitHub Pages.
+The **receipt on the front page** is checked by tab/checks.py as it is built. In
+the browser tools/site/site.js takes over; tests/test_site_js.py holds the two to
+the same answers.
+
+The words live in tools/site/*.html with {{names}} where a figure goes. A name
+nobody fills, or a figure nobody uses, stops the build. There is no build date on
+the pages, so building twice gives the same bytes.
 """
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
 import shutil
 import sys
 import tempfile
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tab import store  # noqa: E402
+from tab import checks, store  # noqa: E402
 
-LF = chr(10)        # spelled out: a literal backslash-n keeps getting mangled
-                    # on the way through a shell heredoc into this file
-ARTIFACT_TITLE = "Receipts That Check Themselves"
 RESULTS = ROOT / "results"
-OUT = ROOT / "docs" / "index.html"
+SOURCE = ROOT / "tools" / "site"
+OUT = ROOT / "site"
+SITE = "https://tab-receipts.vercel.app"
 REPO = "https://github.com/Zeref538/tab"
 
 # Where the live demo is. A plain rebuild has to keep the "try it" button: an
@@ -175,8 +177,6 @@ def load_readers() -> list[dict]:
             "shipped": shipped,
             "n": s["n"],
             "committed": arith["committed"],
-            "straight_through": arith["straight_through_rate"],
-            "silent_strict": arith["silent_error_rate"],
             # Silent error counting ANY wrong field, not just the total. Both
             # denominators are n, so 0.15 is 15 documents out of 100 filed with
             # something wrong in them - not 15% of the ones it chose to file.
@@ -187,117 +187,307 @@ def load_readers() -> list[dict]:
     return out
 
 
-def as_artifact(page: str) -> str:
-    """The same page, shaped for a Claude artifact.
+FIELD_NAMES = {"total": "Total", "subtotal": "Subtotal", "vat_amount": "Tax",
+               "service_charge": "Service charge", "discount_total": "Discount"}
 
-    An artifact is wrapped in its own <!doctype>/<head>/<body> at publish time,
-    so those tags have to come off or the page ends up nested inside itself.
-    Everything else - the tokens, the type, the markup - is untouched: this repo
-    already has a design system in docs/DESIGN_BRIEF.md with a test that fails
-    when the page drifts from it, and a second look-and-feel would be a second
-    thing to keep in sync.
-    """
-    style = re.search(r"<style>(.*?)</style>", page, re.S)
-    body = re.search(r"<body>(.*?)</body>", page, re.S)
-    if not (style and body):
-        raise SystemExit("the page is not shaped the way this expects")
-    # The site's own <title> carries the thesis after a dash, which reads fine
-    # in a browser tab and badly in a gallery, where a title has to work as a
-    # name. Same page, named rather than described.
-    return LF.join([f"<title>{ARTIFACT_TITLE}</title>",
-                    f"<style>{style.group(1)}</style>",
-                    body.group(1)])
+# Made up from top to bottom. The mango shakes should come to 90.00.
+SHOP = "MADE-UP EATERY"
+HERO = {
+    "merchant": SHOP, "date": "2026-10-03", "currency": "PHP",
+    "line_items": [
+        {"line_no": 1, "description": "Pork adobo", "qty": 2, "unit_price": 8200, "amount": 16400},
+        {"line_no": 2, "description": "Pancit canton", "qty": 1, "unit_price": 6000, "amount": 6000},
+        {"line_no": 3, "description": "Mango shake", "qty": 3, "unit_price": 3000, "amount": 8000},
+    ],
+    "subtotal": 31400, "vatable_sales": 28036, "vat_amount": 3364, "total": 31400,
+}
+
+CHECK_NAMES = {
+    "total_sane": "Shop and total are there",
+    "date_sane": "The date is real",
+    "line_math": "Each line multiplies",
+    "item_sum": "Items reach the subtotal",
+    "vat_split": "Tax parts fit the subtotal",
+    "vat_rate": "Tax is 12%",
+    "total_math": "Parts reach the total",
+}
+SAID = {"pass": "Passed: ", "fail": "Failed: ", "skip": "Could not run: "}
+OUTCOMES = {"committed": "Filed", "needs_review": "Held",
+            "duplicate": "Skipped", "unreadable": "Not read"}
+
+esc = html.escape
 
 
-def main(argv=None) -> int:
-    import argparse
+def money(centavos: int) -> str:
+    return f"{centavos / 100:,.2f}"
 
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default=str(OUT),
-                    help="where to write the page (default: docs/index.html)")
-    ap.add_argument("--artifact", metavar="PATH",
-                    help="also write an artifact-shaped copy, for publishing")
-    args = ap.parse_args(argv)
-    out = Path(args.out)
 
-    scoreboard, ceiling = load_scoreboard()
-    payload = {
-        "scoreboard": scoreboard,
-        "ceiling": ceiling.get("5", {}),
-        "readers": load_readers(),
-        "second": json.loads((RESULTS / "two-readers-second-190.json")
-                             .read_text(encoding="utf-8"))[0],
-        "demo_url": DEMO_URL,
-        "replay": record_replay(),
-        "built": date.today().isoformat(),
+def percent(part: int, whole: int) -> str:
+    return f"{100 * part / whole:.0f}%"
+
+
+def sentence(outcome: str, why: str) -> str:
+    """The verdict in words. site.js has the same function."""
+    return f"{'Filed.' if outcome == 'commit' else 'Held for you.'} {why[0].upper()}{why[1:]}."
+
+
+def check_list(results: list[dict]) -> str:
+    rows = []
+    for c in results:
+        detail = "" if c["status"] == checks.PASS else esc(c["detail"])
+        rows.append(
+            f'<li data-check="{c["name"]}" data-state="{c["status"]}">'
+            f'<svg aria-hidden="true"><use href="#i-{c["status"]}"/></svg>'
+            f'<span><span class="sr">{SAID[c["status"]]}</span>'
+            f'{esc(CHECK_NAMES[c["name"]])}<small>{detail}</small></span></li>')
+    return '<ul class="checks">\n' + "\n".join(rows) + "\n</ul>"
+
+
+def hero_receipt(receipt: dict) -> tuple[str, str]:
+    """The receipt on the front page and its verdict, checked by the real checks."""
+    results = checks.run(receipt)
+    outcome, why = checks.verdict(results)
+    blamed = checks.accused(results, receipt)
+
+    def cell(name: str, label: str, amount: int) -> str:
+        bad = " bad" if name in blamed else ""
+        return (f'<span class="cell{bad}"><input name="{name}" value="{money(amount)}" '
+                f'aria-label="{esc(label)}" inputmode="decimal" autocomplete="off" readonly>'
+                '<svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true">'
+                '<path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7'
+                'C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span>')
+
+    rows = [f'<div class="row" data-line="{i["line_no"]}" data-qty="{i["qty"]}" '
+            f'data-unit="{i["unit_price"]}"><span>{esc(i["description"])}'
+            f'<i>{i["qty"]} @ {money(i["unit_price"])}</i></span>'
+            + cell(f"item.{i['line_no']}.amount", i["description"], i["amount"]) + "</div>"
+            for i in receipt["line_items"]]
+    for name, label in (("subtotal", "Subtotal"), ("vatable_sales", "VATable sales"),
+                        ("vat_amount", "VAT, 12%"), ("total", "Total")):
+        extra = " total" if name == "total" else ""
+        rows.append(f'<div class="row{extra}"><span>{label}</span>'
+                    + cell(name, label, receipt[name]) + "</div>")
+    stamp = "Filed" if outcome == "commit" else "Held"
+    return (f'<div class="feed"><div class="receipt" id="receipt" role="group" '
+            f'aria-label="A made-up receipt you can change" data-date="{receipt["date"]}" '
+            f'data-verdict="{outcome}">\n'
+            f'<p class="shop">{esc(receipt["merchant"])}</p>\n'
+            f'<p class="meta">TIN 000-000-000-000<br>{receipt["date"]}</p>\n'
+            f'<p class="stamp">{stamp}</p>\n'
+            + "\n".join(rows)
+            + '\n<div class="working"><h3>TAB checks it</h3>\n'
+            + check_list([vars(c) for c in results])
+            + "</div>\n</div></div>", sentence(outcome, why))
+
+
+def chart(old: dict, new: dict, n: int) -> str:
+    """One small receipt per photo. Both rules are in the HTML; CSS shows one."""
+    def split(s: dict) -> list[int]:
+        held_right = s["read total right"] - (s["saved"] - s["saved, wrong total"])
+        return [s["saved, all right"], s["saved, any wrong field"], held_right,
+                n - s["read total right"]]
+
+    was, now = split(old), split(new)
+    assert sum(was) == sum(now) == n
+    unit = '<svg class="u{}"><use href="#{}"/></svg>'.format
+    grid = (unit(" filed", "u") * was[0]
+            + unit(" filed off", "u-off") * was[1]
+            + unit(" filed new", "u") * (now[0] - was[0])
+            + unit(" filed off new", "u-off") * (now[1] - was[1])
+            + unit("", "u") * now[2]
+            + unit(" miss", "u-miss") * now[3])
+    labels = [("filed", "u", "filed, every amount right"),
+              ("filed off", "u-off", "filed, total right, another amount wrong"),
+              ("", "u", "held, though its total was right"),
+              ("miss", "u-miss", "held, and its total was misread")]
+
+    def key(counts: list[int], name: str) -> str:
+        return (f'<ul class="key key-{name}">'
+                + "".join(f'<li>{unit(f" {c}".rstrip(), i)}<span><b>{k}</b>{text}</span></li>'
+                          for k, (c, i, text) in zip(counts, labels))
+                + "</ul>").replace("<svg ", '<svg aria-hidden="true" ')
+
+    return (
+        '<div class="chart">\n<fieldset class="switch"><legend class="sr">Which rule TAB used</legend>'
+        '<label><input type="radio" name="rule" value="two" checked>With a second reader</label>'
+        '<label><input type="radio" name="rule" value="one">Sums alone</label></fieldset>\n'
+        f'<div><div class="grid" aria-hidden="true">{grid}</div>'
+        '<p class="cap">Each small receipt is one photo.</p></div>\n'
+        f'{key(now, "two")}\n{key(was, "one")}\n</div>')
+
+
+def table(caption: str, columns: list[str], rows: list[list[str]]) -> str:
+    """A wide table scrolls inside its own box, reachable by keyboard."""
+    head = "".join(f'<th scope="col">{c}</th>' if c else "<td></td>" for c in columns)
+    body = "\n".join("<tr>" + f'<th scope="row">{r[0]}</th>'
+                     + "".join(f"<td>{c}</td>" for c in r[1:]) + "</tr>" for r in rows)
+    return (f'<div class="scroll" tabindex="0" role="region" aria-label="{esc(caption)}"><table>'
+            f'<caption class="sr">{esc(caption)}</caption>'
+            f"<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody></table></div>")
+
+
+def code(*lines: str) -> str:
+    return ('<div class="code"><pre tabindex="0"><code>' + esc("\n".join(lines), quote=False)
+            + '</code></pre><button type="button" class="copy" hidden>Copy</button></div>')
+
+
+def recorded(steps: list[dict]) -> str:
+    out = []
+    for s in steps:
+        filed = {"committed": "commit", "duplicate": "skipped"}.get(s["outcome"], "held")
+        why = (s["why"] or "").removeprefix("ValueError: ")
+        what = f'<b>{esc(s["merchant"])}</b>, ₱{money(s["total"])}. ' if s["merchant"] else ""
+        ran = (f"<details><summary>What TAB checked</summary>{check_list(s['checks'])}</details>"
+               if s["checks"] else "")
+        out.append(f'<li data-verdict="{filed}"><p class="stamp">{OUTCOMES[s["outcome"]]}</p>'
+                   f'<div><p><code>{s["name"]}</code></p>'
+                   f"<p>{what}{esc(why[0].upper() + why[1:])}.</p>{ran}</div></li>")
+    return '<ol class="recorded">\n' + "\n".join(out) + "\n</ol>"
+
+
+def payload() -> dict:
+    """Everything measured that the pages show."""
+    board, ceiling = load_scoreboard()
+    second = json.loads((RESULTS / "two-readers-second-190.json").read_text(encoding="utf-8"))
+    return {"first": board, "ceiling": ceiling["5"], "readers": load_readers(),
+            "second": second[0], "replay": record_replay()}
+
+
+def facts(data: dict) -> dict[str, str]:
+    """Every {{name}} in the templates, worked out from the results."""
+    first, second = data["first"], data["second"]
+    old, new, n = second["old"], second["new"], second["n"]
+    filed, other = new["saved"], new["saved, any wrong field"]
+    if new["saved, wrong total"]:
+        raise SystemExit("a wrong total was filed: the front page says none was. Rewrite it.")
+    more = filed - old["saved"]
+    # The rule of three: nothing seen in k tries still allows about 3/k.
+    upper = f"{300 / filed:.0f}%"
+    sums, strict = first["arithmetic_only_any_field"], first["arithmetic_only"]
+    wrong_filed = round(strict["silent_error_rate"] * first["n"])
+    misread_first = first["n"] - first["totals_correct"]
+    receipt, verdict = hero_receipt(HERO)
+
+    def both(label: str, key: str) -> list[str]:
+        return [label, *(f'{s[key]}<small>{percent(s[key], s["saved"])} of filed</small>'
+                         for s in (old, new))]
+
+    fields = []
+    for key, label in FIELD_NAMES.items():
+        f = second["fields"][key]
+        fields.append([label, *(f"{percent(a, b)}<small>{a} of {b}</small>" for a, b in (
+            (f["right"], n), (f["written right"], f["written"]), (f["written right"], f["printed"])))])
+
+    return {
+        "repo": REPO, "demo": DEMO_URL or REPO, "n": str(n), "filed": str(filed),
+        "upper": upper,
+        "hero_receipt": receipt, "hero_verdict": esc(verdict),
+        "wrong_total_words": "None", "filed_other_wrong": str(other), "held": str(n - filed),
+        "chart": chart(old, new, n), "filed_total_right": str(filed),
+        "share": percent(filed, n), "read_total": str(new["read total right"]),
+        "held_right": str(new["read total right"] - filed),
+        "misread": str(n - new["read total right"]),
+        "seconds": str(first["median_seconds"]),
+        "code_install": code(f"pip install git+{REPO}"),
+        "code_ingest": code("tab ingest my-receipts"),
+        "code_review": code("tab review"),
+        "code_model": code("ollama pull qwen2.5vl:3b"),
+        "code_ocr": code(f'pip install "tab-agent[ocr] @ git+{REPO}"'),
+        "first_n": str(first["n"]), "first_model": first["model"],
+        "ceiling": str(data["ceiling"]["self_consistent"]),
+        "table_filing": table(f"What got filed out of {n} receipts, by rule",
+                              ["", "Sums alone", "Sums, or two readers"], [
+            ["Filed by itself", *(f'{s["saved"]}<small>{percent(s["saved"], n)} of {n}</small>'
+                                  for s in (old, new))],
+            both("Filed with a wrong total", "saved, wrong total"),
+            both("Filed with another amount wrong", "saved, any wrong field"),
+            both("Filed with every amount right", "saved, all right"),
+            ["Held for a person", *(str(n - s["saved"]) for s in (old, new))]]),
+        "more_filed": str(more),
+        "more_wrong_words": {0: "no"}.get(new["saved, wrong total"] - old["saved, wrong total"], "some"),
+        "more_other_wrong": str(other - old["saved, any wrong field"]),
+        "old_other_share": percent(old["saved, any wrong field"], old["saved"]),
+        "new_other_share": percent(other, filed),
+        "table_fields": table(f"Accuracy, precision and recall for each amount, {n} receipts",
+                              ["", "Accuracy", "Precision", "Recall"], fields),
+        "discount_printed": str(second["fields"]["discount_total"]["printed"]),
+        "table_first": table(f"The first test, {first['n']} receipts",
+                             ["", f"Out of {first['n']}"], [
+            *([f"{label} read right", str(first["field_accuracy"][key]["correct"])]
+              for key, label in FIELD_NAMES.items()),
+            ["Filed by itself", str(sums["committed"])],
+            ["Filed with a wrong total", str(wrong_filed)],
+            ["Filed with any amount wrong", str(round(sums["silent_error_rate"] * first["n"]))],
+            ["Misread totals it stopped", f"{misread_first - wrong_filed} of {misread_first}"]]),
+        "table_readers": table(f"Three readers on the same {first['n']} photos",
+                               ["", "Totals right", "Filed", "Filed with any amount wrong",
+                                "Seconds, middle photo"],
+                               [[f'<code>{esc(r["model"])}</code>'
+                                 + ("<small>the one TAB uses</small>" if r["shipped"] else ""),
+                                 str(r["totals_correct"]), str(r["committed"]),
+                                 str(round(r["silent_any"] * r["n"])), str(r["median_seconds"])]
+                                for r in data["readers"]]),
+        "recorded": recorded(data["replay"]),
+        "code_try": code(f"git clone {REPO}", "cd tab", "pip install -e .",
+                         "python tests/fixtures.py",
+                         "python -m tab ingest tests/fixtures --no-model", "python -m tab review"),
+        "code_score": code("python data/fetch_cord.py --split test",
+                           "python -m tab.eval --corpus cord --split test --gold-ceiling",
+                           "python -m tab.eval --corpus cord --split test --rescore --markdown"),
     }
-    out.parent.mkdir(parents=True, exist_ok=True)
-    # The footer's sample size and build date are written into the HTML here
-    # rather than by a script on load, so they still say something with
-    # JavaScript switched off. Still generated from the results, just earlier.
-    page = (TEMPLATE
-            .replace("__DATA__", json.dumps(payload, ensure_ascii=False))
-            .replace("__CORPUS__", f"{scoreboard['n']} receipts from the "
-                                   f"{scoreboard['corpus']} test split")
-            .replace("__BUILT__", payload["built"]))
-    out.write_text(page, encoding="utf-8", newline="\n")
-    # Without this, GitHub Pages runs the markdown in docs/ through Jekyll.
-    (out.parent / ".nojekyll").write_text("", encoding="utf-8")
-
-    missing = copy_shots(out.parent / "img")
-    if missing:
-        print("  the page shows a screenshot and these are not there yet: "
-              + ", ".join(missing))
-        print("  make them with:  python tools/screenshot.py")
-
-    if args.artifact:
-        shaped = Path(args.artifact)
-        shaped.parent.mkdir(parents=True, exist_ok=True)
-        shaped.write_text(as_artifact(out.read_text(encoding="utf-8")),
-                          encoding="utf-8", newline=LF)
-        print(f"  {shaped}  (artifact-shaped copy)")
-
-    committed = sum(1 for r in payload["replay"] if r["outcome"] == "committed")
-    print(f"  {out}  ({out.stat().st_size // 1024} KB)")
-    print(f"  replay: {len(payload['replay'])} receipts, {committed} committed")
-    print(f"  scoreboard: n={scoreboard['n']} on {scoreboard['corpus']}, "
-          f"{scoreboard['model']}")
-    print("  readers compared: "
-          + ", ".join(r["model"] for r in payload["readers"]))
-    if DEMO_URL:
-        print(f"  live demo linked: {DEMO_URL}")
-    else:
-        print("  live demo: not linked (set TAB_DEMO_URL once it is deployed)")
-    return 0
 
 
-# The page itself lives beside this file rather than inside it. A 400-line HTML
-# string buried in a Python module is a page nobody edits with any confidence,
-# and every escape in it is one more thing a shell can mangle on the way in.
-TEMPLATE = (Path(__file__).resolve().parent / "site_template.html").read_text(
-    encoding="utf-8").replace("__REPO__", REPO)
-# The live-app URL belongs in the HTML, not in a script that patches it
-# afterwards: a reader with JavaScript off should still get the right link,
-# not a dead one. Falls back to the repo when there is no deploy to point at.
-TEMPLATE = TEMPLATE.replace("__DEMO__", DEMO_URL or REPO)
+PAGES = {
+    "index.html": ("TAB: receipts that check themselves", "/",
+                   "TAB reads a receipt on your own computer, adds it up again and files it "
+                   "only when the money holds up. Free and open source."),
+    "numbers.html": ("All the numbers: TAB", "/numbers",
+                     "Every test result behind TAB, including the ones that look bad, "
+                     "with the receipts that broke it and how to run it yourself."),
+}
 
-# Screenshots the page shows. Copied rather than referenced out of build/ so the
-# published folder is self-contained; regenerate them with tools/screenshot.py.
+
+def render(data: dict) -> dict[str, str]:
+    """The finished pages by file name. Nothing is written here."""
+    values, used, pages = facts(data), set(), {}
+
+    def fill(text: str, extra: dict) -> str:
+        def one(match):
+            used.add(match[1])
+            return {**values, **extra}[match[1]]     # an unknown name stops the build
+        return re.sub(r"\{\{(\w+)\}\}", one, text)
+
+    shell = (SOURCE / "shell.html").read_text(encoding="utf-8")
+    for name, (title, path, description) in PAGES.items():
+        main_part = fill((SOURCE / name).read_text(encoding="utf-8").rstrip("\n"), {})
+        pages[name] = fill(shell, {
+            "title": title, "description": description, "site": SITE, "canonical": SITE + path,
+            "numbers_current": ' aria-current="page"' if name == "numbers.html" else "",
+            "main": main_part})
+    unused = values.keys() - used
+    if unused:
+        raise SystemExit(f"worked out but shown nowhere: {sorted(unused)}")
+    return pages
+
+
+# Screenshots the page shows. tools/screenshot.py leaves them in build/shots/.
 SHOTS = ["review-light.png", "review-dark.png"]
 
 
-def copy_shots(into: Path) -> list[str]:
-    """Put the product screenshots next to the page. Returns what is missing."""
-    source = ROOT / "build" / "shots"
-    into.mkdir(parents=True, exist_ok=True)
-    missing = []
+def main() -> int:
+    data = payload()
+    for name, text in render(data).items():
+        (OUT / name).write_text(text, encoding="utf-8", newline="\n")
+        print(f"  site/{name}  ({len(text.encode()) // 1024} KB)")
+    for name in ("site.css", "site.js"):
+        (OUT / name).write_bytes((SOURCE / name).read_bytes().replace(b"\r\n", b"\n"))
     for name in SHOTS:
-        found = source / name
-        if found.exists():
-            shutil.copy2(found, into / name)
-        elif not (into / name).exists():
-            missing.append(name)
-    return missing
+        fresh = ROOT / "build" / "shots" / name
+        if fresh.exists():
+            shutil.copy2(fresh, OUT / "img" / name)
+    print(f"  {data['second']['n']} receipts in the second test, "
+          f"{len(data['replay'])} recorded, demo: {DEMO_URL or 'not linked'}")
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAB: receipts that check themselves</title>
+<meta name="description" content="TAB reads a receipt on your own computer, adds it up again and files it only when the money holds up. Free and open source.">
+<link rel="canonical" href="https://tab-receipts.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TAB: receipts that check themselves">
+<meta property="og:description" content="TAB reads a receipt on your own computer, adds it up again and files it only when the money holds up. Free and open source.">
+<meta property="og:url" content="https://tab-receipts.vercel.app/">
+<meta property="og:image" content="https://tab-receipts.vercel.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b34d6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-pass" viewBox="0 0 20 20"><path d="M3.5 11.2c1.6 1 2.8 2.5 3.7 4.3C9.3 10.3 12.4 6.7 16.7 4"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 20 20"><path d="M4.5 4.3c3.6 3.2 7 6.9 10.8 11.5M15.8 4.2C11.9 7.9 8.3 11.7 4.6 16"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 20 20"><path d="M4.5 10.2c3.7-.4 7.3-.4 11-.1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></symbol>
+  <symbol id="u" viewBox="0 0 12 16"><path d="M1 .8h10v13.4l-1.7-1.2L7.7 14.2 6 13l-1.7 1.2L2.7 13 1 14.2z"/></symbol>
+  <symbol id="u-off" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.5 7.2h5"/></symbol>
+  <symbol id="u-miss" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.8 5l4.4 4.6M8.2 5L3.8 9.6"/></symbol>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/">TAB<span class="sr">, home page</span></a>
+    <nav id="menu" popover aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#results">Results</a>
+      <a href="/#limits">Limits</a>
+      <a href="/#install">Install</a>
+      <a href="/numbers">All the numbers</a>
+      <a href="https://github.com/Zeref538/tab">GitHub</a>
+    </nav>
+    <button class="icon" id="theme" type="button" aria-label="Switch between light and dark" hidden><svg><use href="#i-theme"/></svg></button>
+    <a class="button small" href="https://tab-demo.onrender.com">Try the demo</a>
+    <button class="icon burger" type="button" popovertarget="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div class="pitch">
+      <h1>Your receipts, added up again before they are filed</h1>
+      <p class="lead">TAB reads a receipt on your own computer and redoes the maths. When the money holds up, it writes the row in your books. When it doesn't, it shows you which number to look at.</p>
+      <p class="actions">
+        <a class="button" href="https://tab-demo.onrender.com">Try it with your own receipt</a>
+        <a class="plain" href="#results">See how it did on 190 receipts</a>
+      </p>
+      <p class="note">Free, with no sign-up. This demo sends your photo to a server, which reads it and then deletes it. After a quiet spell the first receipt takes about a minute while the server wakes up.</p>
+
+      <div class="try">
+        <h2>This receipt works. Change a number.</h2>
+        <p>One line on it is wrong. Fix that line, or spoil something else, and TAB's seven checks run again.</p>
+        <div class="tryline" hidden>
+          <button type="button" data-set="item.3.amount=90.00">Fix the mango shake</button>
+          <button type="button" data-set="total=319.00">Misread the total as 319</button>
+          <button type="button" data-set="reset">Start over</button>
+        </div>
+        <p class="verdict" id="verdict" role="status">Held for you. Line 3: 3 × ₱30.00 is ₱90.00, but the line reads ₱80.00.</p>
+      </div>
+    </div>
+    <div class="slot">
+<div class="feed"><div class="receipt" id="receipt" role="group" aria-label="A made-up receipt you can change" data-date="2026-10-03" data-verdict="needs_review">
+<p class="shop">MADE-UP EATERY</p>
+<p class="meta">TIN 000-000-000-000<br>2026-10-03</p>
+<p class="stamp">Held</p>
+<div class="row" data-line="1" data-qty="2" data-unit="8200"><span>Pork adobo<i>2 @ 82.00</i></span><span class="cell"><input name="item.1.amount" value="164.00" aria-label="Pork adobo" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="row" data-line="2" data-qty="1" data-unit="6000"><span>Pancit canton<i>1 @ 60.00</i></span><span class="cell"><input name="item.2.amount" value="60.00" aria-label="Pancit canton" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="row" data-line="3" data-qty="3" data-unit="3000"><span>Mango shake<i>3 @ 30.00</i></span><span class="cell bad"><input name="item.3.amount" value="80.00" aria-label="Mango shake" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="row"><span>Subtotal</span><span class="cell bad"><input name="subtotal" value="314.00" aria-label="Subtotal" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="row"><span>VATable sales</span><span class="cell"><input name="vatable_sales" value="280.36" aria-label="VATable sales" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="row"><span>VAT, 12%</span><span class="cell"><input name="vat_amount" value="33.64" aria-label="VAT, 12%" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="row total"><span>Total</span><span class="cell"><input name="total" value="314.00" aria-label="Total" inputmode="decimal" autocomplete="off" readonly><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></span></div>
+<div class="working"><h3>TAB checks it</h3>
+<ul class="checks">
+<li data-check="total_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Shop and total are there<small></small></span></li>
+<li data-check="date_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>The date is real<small></small></span></li>
+<li data-check="line_math" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Each line multiplies<small>line 3: 3 × ₱30.00 is ₱90.00, but the line reads ₱80.00</small></span></li>
+<li data-check="item_sum" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Items reach the subtotal<small>items add up to ₱304.00 but the subtotal says ₱314.00. Difference: ₱10.00</small></span></li>
+<li data-check="vat_split" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax parts fit the subtotal<small></small></span></li>
+<li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
+<li data-check="total_math" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Parts reach the total<small></small></span></li>
+</ul></div>
+</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="wrap">
+  <h2>What happens to a receipt</h2>
+  <ol class="steps">
+    <li>
+      <h3>TAB reads it</h3>
+      <p>Many PDF receipts already have their text inside, so TAB copies it exactly and no AI is involved. A photo goes to a small AI model that runs on your computer. Installed like this, the receipt never leaves it.</p>
+    </li>
+    <li>
+      <h3>TAB redoes the sums</h3>
+      <p>Does each line multiply? Do the lines reach the subtotal? Is the tax really 12% of the sales? Does it all reach the total? A check that can't run never counts as a pass.</p>
+    </li>
+    <li>
+      <h3>TAB files it, or asks you</h3>
+      <p>If the sums work, the row goes in your books. If they don't, a second reader looks at the photo. TAB files it only when both saw the same money. Otherwise it waits for you.</p>
+    </li>
+  </ol>
+  <figure class="shot">
+    <div>
+      <img src="/img/review-light.png" class="light" alt="TAB's review screen. A made-up receipt is on the left. On the right are the numbers TAB read, with the subtotal marked, and above them the reason: line 3 should be 90 pesos but reads 80." width="1440" height="1600" loading="lazy">
+      <img src="/img/review-dark.png" class="dark" alt="TAB's review screen. A made-up receipt is on the left. On the right are the numbers TAB read, with the subtotal marked, and above them the reason: line 3 should be 90 pesos but reads 80." width="1440" height="1600" loading="lazy">
+    </div>
+    <figcaption>The screen for receipts that wait. It says what doesn't add up and marks the number, so you check one amount instead of all of them.</figcaption>
+  </figure>
+</section>
+
+<section id="results" class="band">
+  <div class="wrap">
+    <h2>190 receipts it had never seen</h2>
+    <p class="tally">TAB filed <b>103</b> by itself. <b>None</b> had a wrong total. <b>19</b> had another amount wrong, such as the tax. The other <b>87</b> waited for a person.</p>
+<div class="chart">
+<fieldset class="switch"><legend class="sr">Which rule TAB used</legend><label><input type="radio" name="rule" value="two" checked>With a second reader</label><label><input type="radio" name="rule" value="one">Sums alone</label></fieldset>
+<div><div class="grid" aria-hidden="true"><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed"><use href="#u"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed off"><use href="#u-off"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed new"><use href="#u"/></svg><svg class="u filed off new"><use href="#u-off"/></svg><svg class="u filed off new"><use href="#u-off"/></svg><svg class="u filed off new"><use href="#u-off"/></svg><svg class="u filed off new"><use href="#u-off"/></svg><svg class="u filed off new"><use href="#u-off"/></svg><svg class="u filed off new"><use href="#u-off"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u"><use href="#u"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg><svg class="u miss"><use href="#u-miss"/></svg></div><p class="cap">Each small receipt is one photo.</p></div>
+<ul class="key key-two"><li><svg aria-hidden="true" class="u filed"><use href="#u"/></svg><span><b>84</b>filed, every amount right</span></li><li><svg aria-hidden="true" class="u filed off"><use href="#u-off"/></svg><span><b>19</b>filed, total right, another amount wrong</span></li><li><svg aria-hidden="true" class="u"><use href="#u"/></svg><span><b>62</b>held, though its total was right</span></li><li><svg aria-hidden="true" class="u miss"><use href="#u-miss"/></svg><span><b>25</b>held, and its total was misread</span></li></ul>
+<ul class="key key-one"><li><svg aria-hidden="true" class="u filed"><use href="#u"/></svg><span><b>55</b>filed, every amount right</span></li><li><svg aria-hidden="true" class="u filed off"><use href="#u-off"/></svg><span><b>13</b>filed, total right, another amount wrong</span></li><li><svg aria-hidden="true" class="u"><use href="#u"/></svg><span><b>97</b>held, though its total was right</span></li><li><svg aria-hidden="true" class="u miss"><use href="#u-miss"/></svg><span><b>25</b>held, and its total was misread</span></li></ul>
+</div>
+    <div class="asked">
+      <h3>What that means for you</h3>
+      <dl>
+        <div>
+          <dt>If TAB filed it, can I trust the total?</dt>
+          <dd><b>103 of 103 filed totals were right.</b> That isn't proof it can't happen. With 103 receipts, the true miss rate could still be about 3%. (This is called precision.)</dd>
+        </div>
+        <div>
+          <dt>Can I trust the smaller amounts?</dt>
+          <dd><b>Look at the tax before you use it in a return.</b> 19 of the 103 filed receipts had a wrong tax, subtotal, service charge or discount.</dd>
+        </div>
+        <div>
+          <dt>How much checking does it save me?</dt>
+          <dd><b>54% of these receipts didn't need you.</b> TAB read 165 totals correctly and was sure enough to file 103 of them. The other 62 were fine too, but it asked anyway. (This is called recall.)</dd>
+        </div>
+        <div>
+          <dt>What happened to the totals it misread?</dt>
+          <dd><b>All 25 were stopped.</b> Not one of them reached the books in this test.</dd>
+        </div>
+      </dl>
+      <p><a class="plain" href="/numbers">All the numbers, including the ones that look bad</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="limits" class="wrap">
+  <h2>What it can't do yet</h2>
+  <ul class="limits">
+    <li><strong>It hasn't been scored on Philippine receipts.</strong> CORD is a corpus of Indonesian receipts, and that is what the photo test used. No Philippine accuracy figure appears anywhere on this page, because nobody has hand-checked a set yet.</li>
+    <li><strong>It doesn't read handwriting.</strong> Printed receipts only.</li>
+    <li><strong>It doesn't convert money.</strong> A receipt in dollars stays in dollars.</li>
+    <li><strong>It doesn't tell a senior citizen or PWD discount from a sale.</strong> It reads one discount amount and leaves the reason to you.</li>
+    <li><strong>It is slow on photos.</strong> Half the photos in the first test took longer than 21.7 seconds, on one home graphics card. PDFs with real text skip that step.</li>
+  </ul>
+</section>
+
+<section id="install" class="wrap">
+  <h2>Put it on your computer</h2>
+  <p class="measure">You need Python 3.11 or newer. TAB is free and open source. Once everything has been downloaded, it works without the internet.</p>
+  <div class="install">
+    <div>
+      <h3>For PDF receipts</h3>
+      <p>Install TAB, then point it at a folder.</p>
+<div class="code"><pre tabindex="0"><code>pip install git+https://github.com/Zeref538/tab</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+<div class="code"><pre tabindex="0"><code>tab ingest my-receipts</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+<div class="code"><pre tabindex="0"><code>tab review</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+    </div>
+    <div>
+      <h3>For photos as well</h3>
+      <p>Get <a href="https://ollama.com/download">Ollama</a>, which runs AI models on your own machine. Then download the model TAB uses and add the second reader.</p>
+<div class="code"><pre tabindex="0"><code>ollama pull qwen2.5vl:3b</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+<div class="code"><pre tabindex="0"><code>pip install "tab-agent[ocr] @ git+https://github.com/Zeref538/tab"</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+    </div>
+  </div>
+  <p class="measure">The full guide is in the <a href="https://github.com/Zeref538/tab#readme">README on GitHub</a>. Not sure yet? <a href="https://tab-demo.onrender.com">Try the demo first</a>.</p>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="author">
+      <img src="/img/john.jpg" alt="" width="64" height="64" loading="lazy">
+      <p><strong>Built by John Andrei Martinez</strong>
+      A computer science student in the Philippines who builds and measures AI tools.</p>
+    </div>
+    <ul>
+      <li><a href="https://tab-demo.onrender.com">Demo</a></li>
+      <li><a href="https://github.com/Zeref538/tab">Source code</a></li>
+      <li><a href="https://github.com/Zeref538/tab/tree/main/results">Raw results</a></li>
+      <li><a href="https://github.com/Zeref538/tab/tree/main/docs/adr">Decision notes</a></li>
+      <li><a href="https://johnandrei.vercel.app">Portfolio</a></li>
+      <li><a href="https://zeref538.github.io/liitllm/">LiitLLM, another project</a></li>
+    </ul>
+    <p class="fine">Test photographs: CORD, by Naver Clova, CC BY 4.0. Every receipt pictured or typed on this site is made up, including the ones with a real shop's name. The site stores nothing about you except your light or dark choice, and that stays in your browser.</p>
+  </div>
+</footer>
+</body>
+</html>

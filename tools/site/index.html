@@ -1,0 +1,114 @@
+<section class="hero">
+  <div class="wrap">
+    <div class="pitch">
+      <h1>Your receipts, added up again before they are filed</h1>
+      <p class="lead">TAB reads a receipt on your own computer and redoes the maths. When the money holds up, it writes the row in your books. When it doesn't, it shows you which number to look at.</p>
+      <p class="actions">
+        <a class="button" href="{{demo}}">Try it with your own receipt</a>
+        <a class="plain" href="#results">See how it did on {{n}} receipts</a>
+      </p>
+      <p class="note">Free, with no sign-up. This demo sends your photo to a server, which reads it and then deletes it. After a quiet spell the first receipt takes about a minute while the server wakes up.</p>
+
+      <div class="try">
+        <h2>This receipt works. Change a number.</h2>
+        <p>One line on it is wrong. Fix that line, or spoil something else, and TAB's seven checks run again.</p>
+        <div class="tryline" hidden>
+          <button type="button" data-set="item.3.amount=90.00">Fix the mango shake</button>
+          <button type="button" data-set="total=319.00">Misread the total as 319</button>
+          <button type="button" data-set="reset">Start over</button>
+        </div>
+        <p class="verdict" id="verdict" role="status">{{hero_verdict}}</p>
+      </div>
+    </div>
+    <div class="slot">
+{{hero_receipt}}
+    </div>
+  </div>
+</section>
+
+<section id="how" class="wrap">
+  <h2>What happens to a receipt</h2>
+  <ol class="steps">
+    <li>
+      <h3>TAB reads it</h3>
+      <p>Many PDF receipts already have their text inside, so TAB copies it exactly and no AI is involved. A photo goes to a small AI model that runs on your computer. Installed like this, the receipt never leaves it.</p>
+    </li>
+    <li>
+      <h3>TAB redoes the sums</h3>
+      <p>Does each line multiply? Do the lines reach the subtotal? Is the tax really 12% of the sales? Does it all reach the total? A check that can't run never counts as a pass.</p>
+    </li>
+    <li>
+      <h3>TAB files it, or asks you</h3>
+      <p>If the sums work, the row goes in your books. If they don't, a second reader looks at the photo. TAB files it only when both saw the same money. Otherwise it waits for you.</p>
+    </li>
+  </ol>
+  <figure class="shot">
+    <div>
+      <img src="/img/review-light.png" class="light" alt="TAB's review screen. A made-up receipt is on the left. On the right are the numbers TAB read, with the subtotal marked, and above them the reason: line 3 should be 90 pesos but reads 80." width="1440" height="1600" loading="lazy">
+      <img src="/img/review-dark.png" class="dark" alt="TAB's review screen. A made-up receipt is on the left. On the right are the numbers TAB read, with the subtotal marked, and above them the reason: line 3 should be 90 pesos but reads 80." width="1440" height="1600" loading="lazy">
+    </div>
+    <figcaption>The screen for receipts that wait. It says what doesn't add up and marks the number, so you check one amount instead of all of them.</figcaption>
+  </figure>
+</section>
+
+<section id="results" class="band">
+  <div class="wrap">
+    <h2>{{n}} receipts it had never seen</h2>
+    <p class="tally">TAB filed <b>{{filed}}</b> by itself. <b>{{wrong_total_words}}</b> had a wrong total. <b>{{filed_other_wrong}}</b> had another amount wrong, such as the tax. The other <b>{{held}}</b> waited for a person.</p>
+{{chart}}
+    <div class="asked">
+      <h3>What that means for you</h3>
+      <dl>
+        <div>
+          <dt>If TAB filed it, can I trust the total?</dt>
+          <dd><b>{{filed_total_right}} of {{filed}} filed totals were right.</b> That isn't proof it can't happen. With {{filed}} receipts, the true miss rate could still be about {{upper}}. (This is called precision.)</dd>
+        </div>
+        <div>
+          <dt>Can I trust the smaller amounts?</dt>
+          <dd><b>Look at the tax before you use it in a return.</b> {{filed_other_wrong}} of the {{filed}} filed receipts had a wrong tax, subtotal, service charge or discount.</dd>
+        </div>
+        <div>
+          <dt>How much checking does it save me?</dt>
+          <dd><b>{{share}} of these receipts didn't need you.</b> TAB read {{read_total}} totals correctly and was sure enough to file {{filed}} of them. The other {{held_right}} were fine too, but it asked anyway. (This is called recall.)</dd>
+        </div>
+        <div>
+          <dt>What happened to the totals it misread?</dt>
+          <dd><b>All {{misread}} were stopped.</b> Not one of them reached the books in this test.</dd>
+        </div>
+      </dl>
+      <p><a class="plain" href="/numbers">All the numbers, including the ones that look bad</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="limits" class="wrap">
+  <h2>What it can't do yet</h2>
+  <ul class="limits">
+    <li><strong>It hasn't been scored on Philippine receipts.</strong> CORD is a corpus of Indonesian receipts, and that is what the photo test used. No Philippine accuracy figure appears anywhere on this page, because nobody has hand-checked a set yet.</li>
+    <li><strong>It doesn't read handwriting.</strong> Printed receipts only.</li>
+    <li><strong>It doesn't convert money.</strong> A receipt in dollars stays in dollars.</li>
+    <li><strong>It doesn't tell a senior citizen or PWD discount from a sale.</strong> It reads one discount amount and leaves the reason to you.</li>
+    <li><strong>It is slow on photos.</strong> Half the photos in the first test took longer than {{seconds}} seconds, on one home graphics card. PDFs with real text skip that step.</li>
+  </ul>
+</section>
+
+<section id="install" class="wrap">
+  <h2>Put it on your computer</h2>
+  <p class="measure">You need Python 3.11 or newer. TAB is free and open source. Once everything has been downloaded, it works without the internet.</p>
+  <div class="install">
+    <div>
+      <h3>For PDF receipts</h3>
+      <p>Install TAB, then point it at a folder.</p>
+{{code_install}}
+{{code_ingest}}
+{{code_review}}
+    </div>
+    <div>
+      <h3>For photos as well</h3>
+      <p>Get <a href="https://ollama.com/download">Ollama</a>, which runs AI models on your own machine. Then download the model TAB uses and add the second reader.</p>
+{{code_model}}
+{{code_ocr}}
+    </div>
+  </div>
+  <p class="measure">The full guide is in the <a href="{{repo}}#readme">README on GitHub</a>. Not sure yet? <a href="{{demo}}">Try the demo first</a>.</p>
+</section>
