@@ -165,7 +165,13 @@ image, never on top of it.
 It has its own look, in `tools/site/site.css`, because its job is different: it
 has ten seconds. The idea is a bookkeeper's two pens on white till paper. Blue ink
 means the numbers add up and red ink means one doesn't, and neither colour is used
-for anything else. The receipt on the front page is the only thing that moves.
+for anything else.
+
+Movement has to say something. The receipt feeds out of its slot, the picture in
+"What happens to a receipt" follows the step being read, and the chart fills one
+receipt at a time. Colours, menus and page changes only ease, so nothing jumps.
+Everything is in the HTML in its final state: with no JavaScript, or with motion
+turned off, the page shows that state at once.
 
 How much gets filed and how much gets filed wrong are drawn on one bar at one
 scale. Making the good number bigger than the honest one would be a design decision
