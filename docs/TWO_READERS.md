@@ -161,3 +161,35 @@ redrawn, and it makes this sample slightly easier than the corpus.
 - filed with no person goes up by at least 10 points,
 - the number filed with a wrong total does not go up,
 - of the receipts filed, the share with any wrong field does not go up.
+
+## Second result: it passed
+
+Scored once, on 2026-12-24.
+
+| new receipts | 190, before | after | all 200, before | after |
+|---|---|---|---|---|
+| filed with no person | 68 | 103 | 72 | 110 |
+| **filed with a wrong total** | **0** | **0** | **0** | **0** |
+| filed with any wrong field | 13 | 19 | 14 | 20 |
+| filed with every field right | 55 | 84 | 58 | 90 |
+
+All three conditions hold: 18 points more filed (36% to 54%), no wrong total, and
+19% of the filed receipts with a wrong field before against 18% after. The last one
+is a tie, not an improvement. TAB now files by this rule.
+
+`python tools/two_readers.py train-sample200-seed2412 --either` prints the last two
+columns. `results/two-readers-second-190.json` has the first two.
+
+What it does not show:
+
+- **Zero wrong totals is not proof of none.** With 0 in 103, the true rate could
+  still be about 3%. On the 296 used receipts the rule added one, `train-0490`.
+- **35 more receipts are filed and 6 of them have a wrong field.** Two miss the tax,
+  one misses a service charge, one has a discount its label does not list, and two
+  have a different subtotal. Their totals are right.
+- **Most CORD photographs hide the shop name and date**, so those two checks are left out
+  of every figure here. In use, a receipt with no shop name or no valid date still
+  goes to a person, and so does one that looks like a copy.
+- **These are Indonesian receipts.** The tax word was widened after scoring to match
+  Philippine wording ("VATable", "VATSALES", "V.A.T."). That can only send more
+  receipts to a person, and it changes no decision on any of the 500 receipts read.

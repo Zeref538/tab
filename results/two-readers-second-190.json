@@ -1,0 +1,23 @@
+[
+  {
+    "split": "train-sample200-seed2412",
+    "n": 190,
+    "old": {
+      "saved": 68,
+      "saved, wrong total": 0,
+      "saved, any wrong field": 13,
+      "saved, all right": 55,
+      "read all right": 100
+    },
+    "new": {
+      "saved": 103,
+      "saved, wrong total": 0,
+      "saved, any wrong field": 19,
+      "saved, all right": 84,
+      "read all right": 100
+    },
+    "fixed": [],
+    "broke": [],
+    "p": 1.0
+  }
+]
