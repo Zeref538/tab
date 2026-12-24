@@ -181,7 +181,8 @@ python tools/screenshot.py     # writes build/shots/*.png
 The figures come from `results/`, so a figure on those pages cannot drift from the
 run that produced it. There is a test that fails if anyone types a percentage into
 a template, and another that holds the receipt you can edit on the front page to
-the same checks as `tab/checks.py`. Vercel serves the folder as it is.
+the same checks as `tab/checks.py`. Vercel serves the folder as it is and
+publishes it again on every push to `main`.
 
 To reproduce the measured numbers:
 
