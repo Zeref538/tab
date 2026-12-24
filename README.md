@@ -8,8 +8,8 @@ review queue with the doubtful field highlighted.
 Everything runs on your machine. No receipt is uploaded anywhere.
 
 > **Status: it runs end to end, with a review screen.** Point it at a folder,
-> fix what it flags, get a CSV. The folder watcher is not built yet, so nothing
-> runs unattended.
+> fix what it flags, get a CSV. Leave `tab watch` running and it reads each receipt as it
+> lands in the folder.
 
 ---
 
