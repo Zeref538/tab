@@ -82,8 +82,8 @@ unread — and a wrong total in a tax return is expensive and silent — or you 
 all of them yourself, which is the job you were automating.
 
 The measured split on 100 receipts: about 3 in 10 file themselves, and of the 11
-whose total was misread, 10 were held back for a person. Numbers and method:
-<https://zeref538.github.io/tab/>.
+whose total was misread, 9 were held back for a person. Numbers and method:
+<https://tab-receipts.vercel.app/numbers>.
 
 ## What was actually verified
 
