@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tab import store  # noqa: E402
 from tab.checks import run  # noqa: E402
+from tab.receipt import normalise  # noqa: E402
 
 RECEIPT = {
     "merchant": "SM Supermarket", "tin": "000-123-456-000", "or_number": "0099123",
@@ -187,6 +188,17 @@ def test_a_failed_save_leaves_nothing_behind(tmp_path):
         raise AssertionError("two lines with the same number should not be allowed")
     assert conn.execute("SELECT COUNT(*) c FROM receipts").fetchone()["c"] == 0
     assert conn.execute("SELECT COUNT(*) c FROM extractions").fetchone()["c"] == 0
+
+
+def test_two_lines_the_model_gave_the_same_number_are_both_saved(tmp_path):
+    """15 of 200 CORD receipts come back like this, and the first stopped the import."""
+    twice = [dict(item, line_no=1) for item in RECEIPT["line_items"]]
+    receipt = normalise(dict(RECEIPT, line_items=twice))
+    conn = fresh(tmp_path)
+    doc, _ = store.register_document(conn, a_file(tmp_path))
+    store.save(conn, doc, receipt, run(receipt), "needs_review", "vision", "{}")
+    rows = conn.execute("SELECT line_no, description FROM line_items ORDER BY line_no")
+    assert [tuple(r) for r in rows] == [(1, "Rice 5kg"), (2, "Milk 1L")]
 
 
 if __name__ == "__main__":
