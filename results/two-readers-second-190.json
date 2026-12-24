@@ -7,14 +7,48 @@
       "saved, wrong total": 0,
       "saved, any wrong field": 13,
       "saved, all right": 55,
-      "read all right": 100
+      "read all right": 100,
+      "read total right": 165
     },
     "new": {
       "saved": 103,
       "saved, wrong total": 0,
       "saved, any wrong field": 19,
       "saved, all right": 84,
-      "read all right": 100
+      "read all right": 100,
+      "read total right": 165
+    },
+    "fields": {
+      "subtotal": {
+        "right": 157,
+        "written": 108,
+        "printed": 126,
+        "written right": 95
+      },
+      "vat_amount": {
+        "right": 145,
+        "written": 67,
+        "printed": 93,
+        "written right": 52
+      },
+      "service_charge": {
+        "right": 178,
+        "written": 23,
+        "printed": 27,
+        "written right": 19
+      },
+      "discount_total": {
+        "right": 178,
+        "written": 12,
+        "printed": 10,
+        "written right": 4
+      },
+      "total": {
+        "right": 165,
+        "written": 189,
+        "printed": 190,
+        "written right": 165
+      }
     },
     "fixed": [],
     "broke": [],

@@ -177,8 +177,15 @@ All three conditions hold: 18 points more filed (36% to 54%), no wrong total, an
 19% of the filed receipts with a wrong field before against 18% after. The last one
 is a tie, not an improvement. TAB now files by this rule.
 
-`python tools/two_readers.py train-sample200-seed2412 --either` prints the last two
-columns. `results/two-readers-second-190.json` has the first two.
+This prints all of it and writes `results/two-readers-second-190.json`. The ten
+photos after `--drop` are the ones left out above:
+
+```bash
+python tools/two_readers.py train-sample200-seed2412 --either \
+  --json results/two-readers-second-190.json \
+  --drop train-0626.jpg train-0679.jpg train-0673.jpg train-0073.jpg train-0115.jpg \
+  train-0148.jpg train-0234.jpg train-0353.jpg train-0578.jpg train-0785.jpg
+```
 
 What it does not show:
 

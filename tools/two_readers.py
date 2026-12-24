@@ -36,9 +36,13 @@ def score(split: str, drop: list[str], either: bool = False) -> dict:
     text = load(f"results/ocr-text-cord-{split}.jsonl")
     assert predictions.keys() == gold.keys() == text.keys(), "sets differ"
     names = ("saved", "saved, wrong total", "saved, any wrong field",
-             "saved, all right", "read all right")
+             "saved, all right", "read all right", "read total right")
     old, new = dict.fromkeys(names, 0), dict.fromkeys(names, 0)
     fixed, broke, documents = [], [], [d for d in predictions if d not in drop]
+    # Per field on the final reading: how many are right (a blank counts, when the
+    # receipt has none), how many it wrote, how many exist, how many it wrote right.
+    fields_read = {f: dict.fromkeys(("right", "written", "printed", "written right"), 0)
+                   for f in CORD_SCORED_FIELDS}
     for d in documents:
         one = predictions[d]["receipt"]
         two, agreed = consult(one, text[d]["text"])
@@ -54,9 +58,17 @@ def score(split: str, drop: list[str], either: bool = False) -> dict:
             side["saved, any wrong field"] += saved and not right[-1]
             side["saved, all right"] += saved and right[-1]
             side["read all right"] += right[-1]
+            side["read total right"] += fields["total"]
+        for f, count in fields_read.items():
+            got, want = receipt.get(f), gold[d]["labels"].get(f)
+            count["right"] += got == want
+            count["written"] += got is not None
+            count["printed"] += want is not None
+            count["written right"] += got == want and want is not None
         if right[0] != right[1]:
             (fixed if right[1] else broke).append(d)
     return {"split": split, "n": len(documents), "old": old, "new": new,
+            "fields": fields_read,
             "fixed": fixed, "broke": broke, "p": mcnemar(len(fixed), len(broke))}
 
 
