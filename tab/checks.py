@@ -140,7 +140,7 @@ def run(r: dict, tolerance: int = DEFAULT_TOLERANCE) -> list[Check]:
         if bad:
             first = bad[0]
             out.append(Check("line_math", FAIL,
-                             f"line {first['line_no']}: {first['qty']} × "
+                             f"line {first['line_no']}: {str(first['qty']).removesuffix('.0')} × "
                              f"{pesos(first['unit_price'])} is "
                              f"{pesos(round(first['qty'] * first['unit_price']))}, "
                              f"but the line reads {pesos(first['amount'])}"

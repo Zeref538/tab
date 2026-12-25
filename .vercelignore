@@ -1,4 +1,8 @@
-# Only the finished pages go up. Everything else stays in the repo.
+# The finished pages, and the demo's one function with the code it imports.
+# Everything else stays in the repo.
 /*
 !/site
+!/api
+!/tab
 !/vercel.json
+__pycache__

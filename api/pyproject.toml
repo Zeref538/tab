@@ -1,0 +1,24 @@
+# What the hosted demo installs. The installed tool's own list is ../pyproject.toml.
+# These are the exact versions the published scores were measured with.
+[project]
+name = "tab-demo-function"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "rapidocr==3.9.2",
+  "onnxruntime==1.28.0",
+  "opencv-python-headless==4.13.0.92",
+  "numpy==2.4.3",
+  "pymupdf==1.28.2",
+  "pillow==12.1.1",
+  "shapely==2.1.2",
+  "pyclipper==1.4.0",
+  "jsonschema==4.26.0",
+]
+
+[tool.uv]
+package = false
+# rapidocr asks for the full opencv-python by name. The headless one above holds
+# the same cv2, and both together (351 MB) break Vercel's 500 MB limit.
+exclude-dependencies = ["opencv-python"]
+environments = ["sys_platform == 'linux'"]

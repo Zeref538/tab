@@ -10,7 +10,7 @@ online demo is the exception: it sends your photo to a server, which reads it an
 deletes it.
 
 **[Change a receipt and watch it get caught](https://tab-receipts.vercel.app)** ·
-[all the numbers](https://tab-receipts.vercel.app/numbers) · [try it on a photo](https://tab-demo.onrender.com)
+[all the numbers](https://tab-receipts.vercel.app/numbers) · [try it on a photo](https://tab-receipts.vercel.app/demo)
 
 > **Status: it runs end to end, with a review screen.** Point it at a folder,
 > fix what it flags, get a CSV. Leave `tab watch` running and it reads each receipt as it
@@ -152,9 +152,10 @@ rest to Slack, is in [`n8n/`](n8n/).
 
 This mode reads with OCR rather than the vision model, so it needs no GPU and no
 Ollama, and it writes nothing to disk — see
-[ADR 0013](docs/adr/0013-a-hosted-demo-that-keeps-nothing.md). `render.yaml`
-deploys it to a free instance. The local, model-backed path above is still the
-product; this is the part other software can talk to.
+[ADR 0013](docs/adr/0013-a-hosted-demo-that-keeps-nothing.md). The hosted copy
+runs on Vercel's free plan ([ADR 0015](docs/adr/0015-the-demo-moves-to-vercel.md)).
+The local, model-backed path above is still the product; this is the part other
+software can talk to.
 
 Try it on the sample receipts, no model required:
 

@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_site  # noqa: E402
+from tab import demo  # noqa: E402
 
 SITE, SOURCE = ROOT / "site", ROOT / "tools" / "site"
 DATA = build_site.payload()
@@ -55,8 +56,10 @@ def test_the_published_pages_are_the_ones_the_results_make():
 
     for name, text in build_site.render(DATA).items():
         assert still(page(name)) == still(text), f"run tools/build_site.py: {name} is old"
-    for name in ("site.css", "site.js"):
+    for name in ("site.css", "site.js", "demo.js"):
         assert page(name) == (SOURCE / name).read_text(encoding="utf-8"), name
+    local = build_site.LOCAL_DEMO.read_text(encoding="utf-8")
+    assert local == build_site.standalone(page("demo.html")), "run tools/build_site.py"
 
 
 def test_the_front_page_figures_are_the_ones_measured():
@@ -131,12 +134,35 @@ def test_nothing_loads_from_anywhere_else():
 
 def test_links_inside_the_site_lead_somewhere():
     ids = {name: set(re.findall(r'\bid="([^"]+)"', page(name))) for name in build_site.PAGES}
-    pages = {"/": "index.html", "/numbers": "numbers.html"}
+    pages = {"/": "index.html", "/numbers": "numbers.html", "/demo": "demo.html"}
     for name in build_site.PAGES:
         for href in re.findall(r'<a [^>]*href="([/#][^"]*)"', page(name)):
             path, _, anchor = href.partition("#")
             target = pages[path] if path else name
             assert not anchor or anchor in ids[target], f"{name}: {href}"
+
+
+def test_the_demo_page_says_what_the_server_does():
+    """Its limits are the server's own, and every example it offers exists."""
+    text, script = page("demo.html"), page("demo.js")
+    for name in re.findall(r'data-sample="([^"]+)"', text):
+        assert (demo.SAMPLES / name).is_file(), name
+    assert f"up to {demo.RATE_LIMIT} receipts a minute" in words(text)
+    assert "up to 4 MB" in words(text)
+    limit = "4 * 1024 * 1024"
+    assert limit in script and limit in (ROOT / "api" / "index.py").read_text(encoding="utf-8")
+    assert f"MAX_EDGE = {demo.DEMO_MAX_EDGE};" in script
+    for kind in demo.ALLOWED_SUFFIXES:
+        assert f'{kind}' in re.search(r'accept="([^"]+)"', text)[1].split(","), kind
+
+
+def test_the_demo_on_your_own_computer_loads_nothing_from_outside():
+    text = build_site.LOCAL_DEMO.read_text(encoding="utf-8")
+    assert not re.findall(r'<[^>]+\ssrc=', text)
+    loads = re.findall(r'<link[^>]*rel="(?:stylesheet|preload|icon)"[^>]*href="([^"]+)"', text)
+    loads += re.findall(r'url\("?([^")]+)', text)
+    assert len(loads) >= 3 and all(href.startswith("data:") for href in loads), loads
+    assert 'href="/' not in text, "a link that only works on the website"
 
 
 if __name__ == "__main__":

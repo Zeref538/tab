@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try TAB on a receipt</title>
+<meta name="description" content="Drop a receipt and TAB reads it, redoes the sums and says Filed, or rings the number to look at. Free, with no sign-up.">
+<link rel="canonical" href="https://tab-receipts.vercel.app/demo">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Try TAB on a receipt">
+<meta property="og:description" content="Drop a receipt and TAB reads it, redoes the sums and says Filed, or rings the number to look at. Free, with no sign-up.">
+<meta property="og:url" content="https://tab-receipts.vercel.app/demo">
+<meta property="og:image" content="https://tab-receipts.vercel.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b34d6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-pass" viewBox="0 0 20 20"><path d="M3.5 11.2c1.6 1 2.8 2.5 3.7 4.3C9.3 10.3 12.4 6.7 16.7 4"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 20 20"><path d="M4.5 4.3c3.6 3.2 7 6.9 10.8 11.5M15.8 4.2C11.9 7.9 8.3 11.7 4.6 16"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 20 20"><path d="M4.5 10.2c3.7-.4 7.3-.4 11-.1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></symbol>
+  <symbol id="u" viewBox="0 0 12 16"><path d="M1 .8h10v13.4l-1.7-1.2L7.7 14.2 6 13l-1.7 1.2L2.7 13 1 14.2z"/></symbol>
+  <symbol id="u-off" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.5 7.2h5"/></symbol>
+  <symbol id="u-miss" viewBox="0 0 12 16"><use href="#u"/><path class="mark" d="M3.8 5l4.4 4.6M8.2 5L3.8 9.6"/></symbol>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/">TAB<span class="sr">, home page</span></a>
+    <nav id="menu" popover aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#results">Results</a>
+      <a href="/#limits">Limits</a>
+      <a href="/#install">Install</a>
+      <a href="/numbers">All the numbers</a>
+      <a href="https://github.com/Zeref538/tab">GitHub</a>
+    </nav>
+    <button class="icon" id="theme" type="button" aria-label="Switch between light and dark" hidden><svg><use href="#i-theme"/></svg></button>
+    <a class="button small" href="/demo" aria-current="page">Try the demo</a>
+    <button class="icon burger" type="button" popovertarget="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<section class="hero demo">
+  <div class="wrap">
+    <div class="pitch">
+      <h1>Drop a receipt. See if it adds up.</h1>
+      <p class="lead">TAB reads it and redoes the sums. If they agree, it says Filed. If they don't, it rings the number to look at.</p>
+
+      <form class="drop" id="drop">
+        <input class="sr" type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.pdf" aria-describedby="where">
+        <label class="button" for="file">Choose a receipt</label>
+        <p><span class="mouse">Or drop it anywhere on this page. </span>A photo of any size, or a PDF up to 4 MB.</p>
+      </form>
+      <p class="note" id="where">Your receipt goes to the server that runs this page. It is read, then deleted, and nothing is saved. If you would rather it never left your computer, <a href="/#install">install TAB</a> instead.</p>
+      <noscript><p class="note">This page needs JavaScript to send a receipt. It looks switched off in your browser.</p></noscript>
+
+      <div class="try">
+        <h2>No receipt with you? Try one of these.</h2>
+        <div class="tryline">
+          <button type="button" data-sample="bad-line-math.png">A photo with a wrong line</button>
+          <button type="button" data-sample="clean.pdf">A grocery PDF</button>
+          <button type="button" data-sample="restaurant.pdf">A restaurant PDF</button>
+        </div>
+      </div>
+      <p class="sr" id="said" role="status"></p>
+    </div>
+    <div class="slot" id="slot">
+      <div class="feed"><div class="receipt">
+        <p class="shop">Nothing read yet</p>
+        <p class="meta">Your receipt prints here.</p>
+        <div class="working"><h3>What TAB will check</h3>
+<ul class="checks">
+<li data-check="total_sane" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>Shop and total are there<small></small></span></li>
+<li data-check="date_sane" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>The date is real<small></small></span></li>
+<li data-check="line_math" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>Each line multiplies<small></small></span></li>
+<li data-check="item_sum" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>Items reach the subtotal<small></small></span></li>
+<li data-check="vat_split" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>Tax parts fit the subtotal<small></small></span></li>
+<li data-check="vat_rate" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>Tax is 12%<small></small></span></li>
+<li data-check="total_math" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg><span><span class="sr"></span>Parts reach the total<small></small></span></li>
+</ul>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <template id="ring"><svg class="ring" viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 7C62 1 108 2 127 13c17 11 5 26-23 30-31 4-76 4-92-7C-3 25 9 11 41 5c9-2 18-2 27-2"/></svg></template>
+</section>
+
+<section class="wrap">
+  <h2>What to do with the answer</h2>
+  <div class="asked first">
+    <dl>
+      <div>
+        <dt>It says Filed</dt>
+        <dd><b>The sums agree, so you can move on.</b> An installed TAB would have put this row in your books already. Still look at the tax yourself before you use it in a return.</dd>
+      </div>
+      <div>
+        <dt>It says Held</dt>
+        <dd><b>Compare the number ringed in red with the paper.</b> Either TAB misread it, or the shop added it up wrong. Fix the first, and ask the shop about the second.</dd>
+      </div>
+      <div>
+        <dt>A check could not run</dt>
+        <dd><b>That is not a pass.</b> The receipt didn't print what the check needs, such as its tax. Those amounts are yours to check.</dd>
+      </div>
+      <div>
+        <dt>It read my photo badly</dt>
+        <dd><b>Lay the receipt flat, in good light, and fill the frame with it.</b> This demo also uses only TAB's small text reader. An installed TAB reads photos with an AI model on your own computer, and <a href="/#results">the results on this site</a> are for that one.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Send receipts from your own tools</h2>
+    <div class="install">
+      <div>
+        <h3>From the command line</h3>
+        <p>Send the file, get the answer back as JSON. No key and no sign-up, up to 20 receipts a minute.</p>
+<div class="code"><pre tabindex="0"><code>curl -X POST https://tab-receipts.vercel.app/api/check \
+  -H "X-Filename: receipt.jpg" \
+  --data-binary @receipt.jpg</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+      </div>
+      <div>
+        <h3>What comes back</h3>
+        <p>Go by <code>verdict</code>: it is <code>commit</code> when the sums agree and <code>needs_review</code> when a person should look. Amounts are in centavos.</p>
+<div class="code"><pre tabindex="0"><code>{
+  "verdict": "needs_review",
+  "why": "line 3: 3 × ₱30.00 is ₱90.00, but the line reads ₱80.00",
+  "receipt": { "merchant": "JOLLIBEE", "total": 31400, ... },
+  "flagged": ["subtotal", "item.3.amount"], ...
+}</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+      </div>
+      <div>
+        <h3>In n8n, without code</h3>
+        <p>Download <a href="https://github.com/Zeref538/tab/blob/main/n8n/tab-receipt-check.json">the ready-made workflow</a>. In n8n, open Workflows, then Import from File.</p>
+        <p>Open the one HTTP node and change its address to the one above. It then sorts each receipt into filed or held for you.</p>
+      </div>
+      <div>
+        <h3>For real books</h3>
+        <p>This demo is for trying TAB out. For receipts with your clients' names on them, <a href="/#install">run it on your own computer</a>. It is the same code, and it is free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="/demo.js" defer></script>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="author">
+      <img src="/img/john.jpg" alt="" width="64" height="64" loading="lazy">
+      <p><strong>Built by John Andrei Martinez</strong>
+      A computer science student in the Philippines who builds and measures AI tools.</p>
+    </div>
+    <ul>
+      <li><a href="/demo">Demo</a></li>
+      <li><a href="https://github.com/Zeref538/tab">Source code</a></li>
+      <li><a href="https://github.com/Zeref538/tab/tree/main/results">Raw results</a></li>
+      <li><a href="https://github.com/Zeref538/tab/tree/main/docs/adr">Decision notes</a></li>
+      <li><a href="https://johnandrei.vercel.app">Portfolio</a></li>
+      <li><a href="https://zeref538.github.io/liitllm/">LiitLLM, another project</a></li>
+    </ul>
+    <p class="fine">Test photographs: CORD, by Naver Clova, CC BY 4.0. Every receipt pictured or typed on this site is made up, including the ones with a real shop's name. The site stores nothing about you except your light or dark choice, and that stays in your browser.</p>
+  </div>
+</footer>
+</body>
+</html>

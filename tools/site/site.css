@@ -165,6 +165,35 @@ main > .hero {
 .tryline button:hover { background: var(--field-deep); border-color: #fff; }
 .try .verdict { min-height: 3.1em; margin-top: 1.1rem; font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
 
+/* The demo page: where a receipt goes in. */
+.demo .note a { display: inline; }
+.drop {
+  max-width: 38rem; margin-top: 2rem; padding: 1.5rem; border: 2px dashed rgb(255 255 255 / .6);
+  border-radius: var(--radius); transition: background-color .2s, border-color .2s;
+}
+.drop.over { background: var(--field-deep); border-color: #fff; }
+.drop p { margin-top: .75rem; }
+.drop .button { cursor: pointer; }
+.drop input:focus-visible + .button { outline: 3px solid #fff; outline-offset: 3px; }
+@media (hover: none) { .drop .mouse { display: none; } }
+.demo .try { margin-top: 2rem; }
+.demo:has([aria-busy="true"]) :is(.button, .tryline button) { opacity: .55; cursor: progress; }
+.demo .slot { scroll-margin-top: var(--bar); }
+.demo .receipt { min-height: 12rem; overflow-wrap: anywhere; }
+.demo .receipt:has(.stamp) :is(.shop, .meta) { padding-right: 6.5rem; }
+.demo .cell > span { display: block; padding-inline: .55rem; text-align: right; }
+.demo .working p { margin-top: .4rem; }
+.demo .working h3 + p { margin-bottom: 1rem; }
+.demo .working .end { margin-top: 1.4rem; color: var(--muted); }
+.demo .working .end a { color: var(--blue); }
+.demo .todo { margin-top: .8rem; font: 1.05rem/1.45 var(--sans); }
+.again {
+  min-height: 2.75rem; margin-top: 1.2rem; padding: .4rem 1.2rem; border: 0; border-radius: var(--radius);
+  background: var(--blue); color: #fff; font: 700 1rem var(--sans);
+}
+.again:hover { background: var(--field-deep); }
+.asked.first { margin-top: 2.5rem; }
+
 /* The printer: paper feeds out of the dark slot. */
 .slot { position: relative; width: min(100%, 27rem); margin-inline: auto; color-scheme: light; }
 .slot::before {
@@ -203,7 +232,7 @@ main > .hero {
 }
 .ring path { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: opacity .15s; }
 .bad .ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .45s var(--out); }
-.bad input { color: var(--red); font-weight: 700; }
+.bad input, .bad > span { color: var(--red); font-weight: 700; }
 
 .working { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 2px dashed var(--line); font-family: var(--sans); font-size: 1rem; }
 .working h3 { font-size: 1.05rem; }
@@ -434,6 +463,11 @@ td small, th small { display: block; color: var(--muted); font-size: .85em; font
   .receipt .stamp { animation: land-held .22s 1.9s ease-in backwards; }
   .receipt.live .stamp { animation: land-held .22s ease-in; }
   .receipt.live[data-verdict="commit"] .stamp { animation-name: land-filed; }
+  .slot[aria-busy="true"]::before {
+    background: linear-gradient(90deg, #0000 30%, #8fa2ff 50%, #0000 70%) 0 / 200% 100% var(--navy);
+    animation: working 1.1s linear infinite;
+  }
+  @keyframes working { from { background-position: 150% 0; } to { background-position: -50% 0; } }
   @keyframes land-held { from { opacity: 0; scale: 1.7; } }
   @keyframes land-filed { from { opacity: 0; scale: 1.71; } }
 }
@@ -442,7 +476,7 @@ td small, th small { display: block; color: var(--muted); font-size: .85em; font
   *, *::before, *::after, ::details-content { animation: none !important; transition: none !important; }
 }
 
-/* Between the two pages the bar stays put and only the page under it changes. */
+/* Between the pages the bar stays put and only the page under it changes. */
 @view-transition { navigation: auto; }
 .bar { view-transition-name: bar; }
 ::view-transition-group(bar) { z-index: 1; }

@@ -5,6 +5,12 @@
   "buildCommand": "",
   "outputDirectory": "site",
   "cleanUrls": true,
+  "regions": ["sin1"],
+  "functions": { "api/index.py": { "maxDuration": 60, "excludeFiles": "site/**" } },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/samples/(.*)", "destination": "/api/index" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

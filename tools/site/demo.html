@@ -1,0 +1,88 @@
+<section class="hero demo">
+  <div class="wrap">
+    <div class="pitch">
+      <h1>Drop a receipt. See if it adds up.</h1>
+      <p class="lead">TAB reads it and redoes the sums. If they agree, it says Filed. If they don't, it rings the number to look at.</p>
+
+      <form class="drop" id="drop">
+        <input class="sr" type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.pdf" aria-describedby="where">
+        <label class="button" for="file">Choose a receipt</label>
+        <p><span class="mouse">Or drop it anywhere on this page. </span>A photo of any size, or a PDF up to 4 MB.</p>
+      </form>
+      <p class="note" id="where">Your receipt goes to the server that runs this page. It is read, then deleted, and nothing is saved. If you would rather it never left your computer, <a href="/#install">install TAB</a> instead.</p>
+      <noscript><p class="note">This page needs JavaScript to send a receipt. It looks switched off in your browser.</p></noscript>
+
+      <div class="try">
+        <h2>No receipt with you? Try one of these.</h2>
+        <div class="tryline">
+          <button type="button" data-sample="bad-line-math.png">A photo with a wrong line</button>
+          <button type="button" data-sample="clean.pdf">A grocery PDF</button>
+          <button type="button" data-sample="restaurant.pdf">A restaurant PDF</button>
+        </div>
+      </div>
+      <p class="sr" id="said" role="status"></p>
+    </div>
+    <div class="slot" id="slot">
+      <div class="feed"><div class="receipt">
+        <p class="shop">Nothing read yet</p>
+        <p class="meta">Your receipt prints here.</p>
+        <div class="working"><h3>What TAB will check</h3>
+{{demo_checks}}
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <template id="ring">{{ring}}</template>
+</section>
+
+<section class="wrap">
+  <h2>What to do with the answer</h2>
+  <div class="asked first">
+    <dl>
+      <div>
+        <dt>It says Filed</dt>
+        <dd><b>The sums agree, so you can move on.</b> An installed TAB would have put this row in your books already. Still look at the tax yourself before you use it in a return.</dd>
+      </div>
+      <div>
+        <dt>It says Held</dt>
+        <dd><b>Compare the number ringed in red with the paper.</b> Either TAB misread it, or the shop added it up wrong. Fix the first, and ask the shop about the second.</dd>
+      </div>
+      <div>
+        <dt>A check could not run</dt>
+        <dd><b>That is not a pass.</b> The receipt didn't print what the check needs, such as its tax. Those amounts are yours to check.</dd>
+      </div>
+      <div>
+        <dt>It read my photo badly</dt>
+        <dd><b>Lay the receipt flat, in good light, and fill the frame with it.</b> This demo also uses only TAB's small text reader. An installed TAB reads photos with an AI model on your own computer, and <a href="/#results">the results on this site</a> are for that one.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Send receipts from your own tools</h2>
+    <div class="install">
+      <div>
+        <h3>From the command line</h3>
+        <p>Send the file, get the answer back as JSON. No key and no sign-up, up to 20 receipts a minute.</p>
+{{code_send}}
+      </div>
+      <div>
+        <h3>What comes back</h3>
+        <p>Go by <code>verdict</code>: it is <code>commit</code> when the sums agree and <code>needs_review</code> when a person should look. Amounts are in centavos.</p>
+{{code_answer}}
+      </div>
+      <div>
+        <h3>In n8n, without code</h3>
+        <p>Download <a href="{{repo}}/blob/main/n8n/tab-receipt-check.json">the ready-made workflow</a>. In n8n, open Workflows, then Import from File.</p>
+        <p>Open the one HTTP node and change its address to the one above. It then sorts each receipt into filed or held for you.</p>
+      </div>
+      <div>
+        <h3>For real books</h3>
+        <p>This demo is for trying TAB out. For receipts with your clients' names on them, <a href="/#install">run it on your own computer</a>. It is the same code, and it is free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="/demo.js" defer></script>

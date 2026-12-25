@@ -24,9 +24,9 @@ the pages, so building twice gives the same bytes.
 
 from __future__ import annotations
 
+import base64
 import html
 import json
-import os
 import re
 import shutil
 import sys
@@ -43,11 +43,7 @@ SOURCE = ROOT / "tools" / "site"
 OUT = ROOT / "site"
 SITE = "https://tab-receipts.vercel.app"
 REPO = "https://github.com/Zeref538/tab"
-
-# Where the live demo is. A plain rebuild has to keep the "try it" button: an
-# empty default here once pointed it at the source code instead. Set it to "" to
-# build the page without a demo.
-DEMO_URL = os.environ.get("TAB_DEMO_URL", "https://tab-demo.onrender.com").rstrip("/")
+LOCAL_DEMO = ROOT / "tab" / "static" / "demo.html"
 
 
 def record_replay() -> list[dict]:
@@ -254,6 +250,14 @@ def check_list(results: list[dict]) -> str:
     return '<ul class="checks">\n' + "\n".join(rows) + "\n</ul>"
 
 
+def waiting_list() -> str:
+    """The checks before a receipt arrives. demo.js fills the rows in."""
+    return '<ul class="checks">\n' + "\n".join(
+        f'<li data-check="{name}" data-state="wait"><svg aria-hidden="true"><use href="#i-skip"/></svg>'
+        f'<span><span class="sr"></span>{esc(label)}<small></small></span></li>'
+        for name, label in CHECK_NAMES.items()) + "\n</ul>"
+
+
 def hero_receipt(receipt: dict) -> tuple[str, str]:
     """The receipt on the front page and its verdict, checked by the real checks."""
     results = checks.run(receipt)
@@ -430,7 +434,7 @@ def facts(data: dict) -> dict[str, str]:
             (f["right"], n), (f["written right"], f["written"]), (f["written right"], f["printed"])))])
 
     return {
-        "repo": REPO, "demo": DEMO_URL or REPO, "n": str(n), "filed": str(filed),
+        "repo": REPO, "n": str(n), "filed": str(filed),
         "upper": upper,
         "hero_receipt": receipt, "hero_verdict": esc(verdict),
         "story": story(), "story_read": money(STORY_READ["total"]),
@@ -487,6 +491,16 @@ def facts(data: dict) -> dict[str, str]:
         "code_score": code("python data/fetch_cord.py --split test",
                            "python -m tab.eval --corpus cord --split test --gold-ceiling",
                            "python -m tab.eval --corpus cord --split test --rescore --markdown"),
+        "ring": RING, "demo_checks": waiting_list(),
+        "code_send": code(f"curl -X POST {SITE}/api/check \\",
+                          '  -H "X-Filename: receipt.jpg" \\',
+                          "  --data-binary @receipt.jpg"),
+        "code_answer": code('{',
+                            '  "verdict": "needs_review",',
+                            '  "why": "line 3: 3 × ₱30.00 is ₱90.00, but the line reads ₱80.00",',
+                            '  "receipt": { "merchant": "JOLLIBEE", "total": 31400, ... },',
+                            '  "flagged": ["subtotal", "item.3.amount"], ...',
+                            '}'),
     }
 
 
@@ -497,6 +511,9 @@ PAGES = {
     "numbers.html": ("All the numbers: TAB", "/numbers",
                      "Every test result behind TAB, including the ones that look bad, "
                      "with the receipts that broke it and how to run it yourself."),
+    "demo.html": ("Try TAB on a receipt", "/demo",
+                  "Drop a receipt and TAB reads it, redoes the sums and says Filed, or rings "
+                  "the number to look at. Free, with no sign-up."),
 }
 
 
@@ -516,11 +533,37 @@ def render(data: dict) -> dict[str, str]:
         pages[name] = fill(shell, {
             "title": title, "description": description, "site": SITE, "canonical": SITE + path,
             "numbers_current": ' aria-current="page"' if name == "numbers.html" else "",
+            "demo_current": ' aria-current="page"' if name == "demo.html" else "",
             "main": main_part})
     unused = values.keys() - used
     if unused:
         raise SystemExit(f"worked out but shown nowhere: {sorted(unused)}")
     return pages
+
+
+def standalone(page: str) -> str:
+    """The demo page as one file, for `tab-demo` on somebody's own computer.
+
+    There is no website around it there and it must fetch nothing from ours, so
+    the styles, scripts, fonts and icon go inside, the author's photo goes, and
+    the other links lead back to the site."""
+    def source(name: str) -> str:
+        return (SOURCE / name).read_text(encoding="utf-8")
+
+    def inside(path: str, kind: str) -> str:
+        return f"data:{kind};base64," + base64.b64encode((OUT / path).read_bytes()).decode()
+
+    css = re.sub(r"/(fonts/[\w-]+\.woff2)", lambda m: inside(m[1], "font/woff2"), source("site.css"))
+    page = re.sub(r' *<link rel="preload"[^>]*>\n| *<img [^>]*>\n?', "", page)
+    for old, new in (
+            ('<link rel="stylesheet" href="/site.css">', f"<style>\n{css}</style>"),
+            ('<script src="/site.js"></script>', f"<script>\n{source('site.js')}</script>"),
+            ('<script src="/demo.js" defer></script>', f"<script>\n{source('demo.js')}</script>"),
+            ('"/favicon.svg"', f'"{inside("favicon.svg", "image/svg+xml")}"')):
+        if page.count(old) != 1:
+            raise SystemExit(f"the demo page no longer has exactly one {old}")
+        page = page.replace(old, new)
+    return page.replace('href="/demo"', 'href="./"').replace('href="/', f'href="{SITE}/')
 
 
 # Screenshots the page shows. tools/screenshot.py leaves them in build/shots/.
@@ -529,17 +572,19 @@ SHOTS = ["review-light.png", "review-dark.png"]
 
 def main() -> int:
     data = payload()
-    for name, text in render(data).items():
+    pages = render(data)
+    for name, text in pages.items():
         (OUT / name).write_text(text, encoding="utf-8", newline="\n")
         print(f"  site/{name}  ({len(text.encode()) // 1024} KB)")
-    for name in ("site.css", "site.js"):
+    for name in ("site.css", "site.js", "demo.js"):
         (OUT / name).write_bytes((SOURCE / name).read_bytes().replace(b"\r\n", b"\n"))
+    LOCAL_DEMO.write_text(standalone(pages["demo.html"]), encoding="utf-8", newline="\n")
     for name in SHOTS:
         fresh = ROOT / "build" / "shots" / name
         if fresh.exists():
             shutil.copy2(fresh, OUT / "img" / name)
     print(f"  {data['second']['n']} receipts in the second test, "
-          f"{len(data['replay'])} recorded, demo: {DEMO_URL or 'not linked'}")
+          f"{len(data['replay'])} recorded")
     return 0
 
 

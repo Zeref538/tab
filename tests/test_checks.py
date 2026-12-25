@@ -232,7 +232,10 @@ def test_a_broken_line_accuses_the_line_and_not_only_the_subtotal():
             {"line_no": 3, "qty": 3.0, "unit_price": 3000, "amount": 8000},
         ],
     }
-    named = accused(run(receipt), receipt)
+    results = run(receipt)
+    named = accused(results, receipt)
+    said = " ".join(c.detail for c in results)
+    assert "3 ×" in said and "3.0 ×" not in said, "people write 3, not 3.0"
     assert "item.3.amount" in named, "the line that does not multiply out"
     assert "item.1.amount" not in named and "item.2.amount" not in named
 

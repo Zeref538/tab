@@ -43,7 +43,7 @@
       <a href="https://github.com/Zeref538/tab">GitHub</a>
     </nav>
     <button class="icon" id="theme" type="button" aria-label="Switch between light and dark" hidden><svg><use href="#i-theme"/></svg></button>
-    <a class="button small" href="https://tab-demo.onrender.com">Try the demo</a>
+    <a class="button small" href="/demo">Try the demo</a>
     <button class="icon burger" type="button" popovertarget="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
   </div>
 </header>
@@ -159,10 +159,10 @@
 <li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
 <li data-check="total_math" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Parts reach the total<small></small></span></li>
 </ul></details></div></li>
-<li data-verdict="held"><p class="stamp">Held</p><div><p><code>bad-line-math.pdf</code></p><p><b>JOLLIBEE</b>, ₱314.00. Line 3: 3.0 × ₱30.00 is ₱90.00, but the line reads ₱80.00.</p><details><summary>What TAB checked</summary><ul class="checks">
+<li data-verdict="held"><p class="stamp">Held</p><div><p><code>bad-line-math.pdf</code></p><p><b>JOLLIBEE</b>, ₱314.00. Line 3: 3 × ₱30.00 is ₱90.00, but the line reads ₱80.00.</p><details><summary>What TAB checked</summary><ul class="checks">
 <li data-check="total_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Shop and total are there<small></small></span></li>
 <li data-check="date_sane" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>The date is real<small></small></span></li>
-<li data-check="line_math" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Each line multiplies<small>line 3: 3.0 × ₱30.00 is ₱90.00, but the line reads ₱80.00</small></span></li>
+<li data-check="line_math" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Each line multiplies<small>line 3: 3 × ₱30.00 is ₱90.00, but the line reads ₱80.00</small></span></li>
 <li data-check="item_sum" data-state="fail"><svg aria-hidden="true"><use href="#i-fail"/></svg><span><span class="sr">Failed: </span>Items reach the subtotal<small>items add up to ₱304.00 but the subtotal says ₱314.00. Difference: ₱10.00</small></span></li>
 <li data-check="vat_split" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax parts fit the subtotal<small></small></span></li>
 <li data-check="vat_rate" data-state="pass"><svg aria-hidden="true"><use href="#i-pass"/></svg><span><span class="sr">Passed: </span>Tax is 12%<small></small></span></li>
@@ -234,7 +234,7 @@ python -m tab.eval --corpus cord --split test --rescore --markdown</code></pre><
       A computer science student in the Philippines who builds and measures AI tools.</p>
     </div>
     <ul>
-      <li><a href="https://tab-demo.onrender.com">Demo</a></li>
+      <li><a href="/demo">Demo</a></li>
       <li><a href="https://github.com/Zeref538/tab">Source code</a></li>
       <li><a href="https://github.com/Zeref538/tab/tree/main/results">Raw results</a></li>
       <li><a href="https://github.com/Zeref538/tab/tree/main/docs/adr">Decision notes</a></li>
