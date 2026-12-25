@@ -49,8 +49,8 @@ def main() -> int:
     if not python.exists():
         python = venv / "bin" / "python"
 
-    # Exactly what render.yaml runs.
-    print('installing:  pip install ".[ocr]"   (this is what the host does)')
+    # What anyone installing it on a clean machine runs.
+    print('installing:  pip install ".[ocr]"   (what a clean machine does)')
     done = subprocess.run([str(python), "-m", "pip", "install", "--quiet", f"{ROOT}[ocr]"],
                           capture_output=True, text=True, timeout=3600)
     if done.returncode != 0:

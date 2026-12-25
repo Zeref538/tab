@@ -22,6 +22,10 @@ a Vercel function (`api/index.py`), which uses the same request handler as
 `python -m tab.demo` still works on your own computer. It serves a copy of the
 same page with everything inside one file, so it loads nothing from outside.
 
+The copy on Render was switched off on 2026-12-25. `render.yaml` and
+`tools/render_deploy.sh` were deleted with it. Git still has both, up to commit
+`ab099df`.
+
 ## What was measured
 
 All on the free plan, in the Singapore region (`sin1`), on the live address.
@@ -30,7 +34,7 @@ All on the free plan, in the Singapore region (`sin1`), on the live address.
 |---|---:|---:|
 | page opens after a quiet spell | 62 s (n=1) | 0.2 s (n=1) |
 | photo read, server awake | not measured | 4.1 to 4.2 s (n=10) |
-| first photo after 25 quiet minutes | not measured | 10.4 s (n=1) |
+| first photo after 25 quiet minutes | not measured | 10.4 and 11.0 s (n=2) |
 | photo in a real browser, page work included | not measured | 4.5 to 5.5 s (n=4) |
 | PDF read, server awake | not measured | 0.2 s (n=3) |
 

@@ -119,16 +119,10 @@ def test_what_the_demo_serves_is_declared_as_package_data():
     assert list((PKG / "samples").glob("*.pdf")), "no sample receipts on disk"
 
 
-def test_the_demo_has_a_console_script_for_the_host_to_start():
+def test_the_demo_has_a_console_script_to_start():
     data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     scripts = data["project"]["scripts"]
     assert scripts.get("tab-demo") == "tab.demo:main", scripts
-
-    # render.yaml has to actually use it, or the blueprint starts nothing.
-    render = (ROOT / "render.yaml").read_text(encoding="utf-8")
-    assert "tab-demo" in render
-    assert "0.0.0.0" in render, "binding to localhost on a host answers nobody"
-    assert "/api/health" in render, "no health check means a dead box looks alive"
 
 
 if __name__ == "__main__":

@@ -60,8 +60,8 @@ ocr = [
 
 [project.scripts]
 tab = "tab.cli:main"
-# The public demo and its automation endpoint. Named as a script so a host can
-# start it without knowing anything about the layout - see render.yaml.
+# The demo and its automation endpoint, for running it yourself. Named as a
+# script so any machine can start it without knowing anything about the layout.
 tab-demo = "tab.demo:main"
 
 [tool.setuptools]
