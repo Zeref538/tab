@@ -516,6 +516,15 @@ PAGES = {
                   "the number to look at. Free, with no sign-up."),
 }
 
+# What the home page is, in the form search engines read.
+STRUCTURED = '<script type="application/ld+json">' + json.dumps({
+    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "TAB",
+    "description": PAGES["index.html"][2], "url": SITE + "/", "image": SITE + "/img/share.png",
+    "applicationCategory": "FinanceApplication", "isAccessibleForFree": True,
+    "sameAs": "https://github.com/Zeref538/tab",
+    "author": {"@type": "Person", "name": "John Andrei Martinez",
+               "url": "https://johnandrei.vercel.app/"}}) + "</script>\n"
+
 
 def render(data: dict) -> dict[str, str]:
     """The finished pages by file name. Nothing is written here."""
@@ -534,6 +543,7 @@ def render(data: dict) -> dict[str, str]:
             "title": title, "description": description, "site": SITE, "canonical": SITE + path,
             "numbers_current": ' aria-current="page"' if name == "numbers.html" else "",
             "demo_current": ' aria-current="page"' if name == "demo.html" else "",
+            "structured": STRUCTURED if name == "index.html" else "",
             "main": main_part})
     unused = values.keys() - used
     if unused:
@@ -578,6 +588,13 @@ def main() -> int:
         print(f"  site/{name}  ({len(text.encode()) // 1024} KB)")
     for name in ("site.css", "site.js", "demo.js"):
         (OUT / name).write_bytes((SOURCE / name).read_bytes().replace(b"\r\n", b"\n"))
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{SITE}{path}</loc></url>\n" for _, path, _ in PAGES.values())
+        + "</urlset>\n", encoding="utf-8", newline="\n")
+    (OUT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8", newline="\n")
     LOCAL_DEMO.write_text(standalone(pages["demo.html"]), encoding="utf-8", newline="\n")
     for name in SHOTS:
         fresh = ROOT / "build" / "shots" / name

@@ -123,13 +123,24 @@ def test_nothing_loads_from_anywhere_else():
         assert len(loads) > 3, "the pattern stopped finding files"
         for href in loads:
             assert (SITE / href.lstrip("/")).is_file(), f"{name} needs {href}"
-        # The security policy in vercel.json blocks both of these.
+        # The security policy in vercel.json blocks both of these. Structured
+        # data is never run, so the policy lets it through.
+        text = re.sub(r'<script type="application/ld\+json">.*?</script>', "", text)
         assert not re.search(r"<script(?![^>]*src=)|<style|\sstyle=|\son\w+=", text), name
     assert "fetch(" not in page("site.js")
     css = page("site.css")
     for href in re.findall(r"url\(\"?([^\")]+)", css):
         assert href.startswith("data:") or (SITE / href.lstrip("/")).is_file(), href
     assert "ui-monospace" in css and "system-ui" in css, "fonts need a fallback"
+
+
+def test_search_engines_are_given_every_page_by_its_own_address():
+    listed = re.findall(r"<loc>([^<]+)</loc>", (SITE / "sitemap.xml").read_text(encoding="utf-8"))
+    own = [re.search(r'rel="canonical" href="([^"]+)"', page(name))[1] for name in build_site.PAGES]
+    assert listed == own
+    assert f"Sitemap: {build_site.SITE}/sitemap.xml" in (SITE / "robots.txt").read_text(encoding="utf-8")
+    data = json.loads(re.search(r'ld\+json">(.*?)</script>', page("index.html"))[1])
+    assert data["name"] == "TAB" and data["url"] == own[0]
 
 
 def test_links_inside_the_site_lead_somewhere():
