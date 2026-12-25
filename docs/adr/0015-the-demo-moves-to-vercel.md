@@ -30,6 +30,7 @@ All on the free plan, in the Singapore region (`sin1`), on the live address.
 |---|---:|---:|
 | page opens after a quiet spell | 62 s (n=1) | 0.2 s (n=1) |
 | photo read, server awake | not measured | 4.1 to 4.2 s (n=10) |
+| first photo after 25 quiet minutes | not measured | 10.4 s (n=1) |
 | photo in a real browser, page work included | not measured | 4.5 to 5.5 s (n=4) |
 | PDF read, server awake | not measured | 0.2 s (n=3) |
 
