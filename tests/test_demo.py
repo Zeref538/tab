@@ -311,6 +311,23 @@ def test_the_server_answers_over_a_real_socket():
             assert exc.code == 400, exc.code
         else:
             raise AssertionError("an empty body should be refused")
+
+        # A file that will not open gets words a person can use. The library's
+        # own complaint stays in the server's log.
+        broken = (b"--x\r\nContent-Disposition: form-data; name=\"file\"; "
+                  b"filename=\"broken.pdf\"\r\n\r\nnot a pdf\r\n--x--\r\n")
+        req = urllib.request.Request(
+            base + "/api/check", data=broken, method="POST",
+            headers={"Content-Type": "multipart/form-data; boundary=x"})
+        try:
+            urllib.request.urlopen(req, timeout=10)
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 422, exc.code
+            assert json.loads(exc.read())["error"] == (
+                "could not open that file. It may be damaged, locked, or not the "
+                "kind its name says")
+        else:
+            raise AssertionError("a broken PDF should be refused")
     finally:
         httpd.shutdown()
         httpd.server_close()

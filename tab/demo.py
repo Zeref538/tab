@@ -25,9 +25,9 @@ it does not overclaim. That is a deliberate narrowing of ADR 0004 rather than a
 hole in it — see docs/adr/0013.
 
 The reader is OCR, not the vision model, and that is what makes this hostable at
-all: no GPU, no Ollama, ~0.9 seconds a receipt, and a peak of about 175 MB, which
-fits the free tier of every host worth naming. ADR 0012 has what that costs in
-accuracy.
+all: no GPU, no Ollama, ~0.9 seconds a receipt here (about 2.5 on Vercel's free
+plan), and a peak of about 175 MB. ADR 0012 has what that costs in accuracy, and
+ADR 0015 has where it is hosted.
 """
 
 from __future__ import annotations
@@ -52,7 +52,8 @@ STATIC = Path(__file__).resolve().parent / "static"
 SAMPLES = Path(__file__).resolve().parent / "samples"
 
 # Bigger than any receipt, small enough that a hostile upload cannot exhaust a
-# 512 MB container. A phone photo of a receipt is comfortably under 8 MB.
+# 512 MB container. A phone photo of a receipt is comfortably under 8 MB. The
+# hosted copy says 4 instead, because Vercel stops at 4.5 (api/index.py).
 MAX_UPLOAD = int(os.environ.get("TAB_MAX_UPLOAD", 8 * 1024 * 1024))
 
 # Requests per minute per address. A free-tier box and a ~1 second CPU-bound
@@ -109,7 +110,7 @@ class Busy(RuntimeError):
     nothing wrong and should try the same thing again shortly."""
 
 
-# How many proxies sit in front of this. On Render that is one. Set it to 0 when
+# How many proxies sit in front of this. On Vercel that is one. Set it to 0 when
 # the process is reachable directly, so no forwarded header is believed at all.
 TRUSTED_PROXIES = int(os.environ.get("TAB_TRUSTED_PROXIES", "1"))
 
@@ -211,8 +212,8 @@ def check_bytes(data: bytes, filename: str, reader: str = "ocr") -> dict:
     """
     suffix = Path(filename).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
-        raise ValueError(f"{suffix or 'that'} is not a receipt file — "
-                         f"send {', '.join(sorted(ALLOWED_SUFFIXES))}")
+        raise ValueError(f"{suffix or 'that'} is not a receipt file. "
+                         f"Send {', '.join(sorted(ALLOWED_SUFFIXES))}")
 
     # One read at a time. See MAX_CONCURRENT: two at once is more memory than a
     # free instance has, and the reads never ran in parallel anyway.
@@ -361,9 +362,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(exc)}, 400)
         except Exception as exc:  # noqa: BLE001 — one bad upload must not stop the server
             # The document defeated the reader. That is a fact about the file,
-            # not a crash, and it gets the same shape as any other answer.
-            return self._json({"error": f"could not read that: "
-                                        f"{type(exc).__name__}: {exc}"}, 422)
+            # not a crash, and it gets the same shape as any other answer. The
+            # reason is for whoever runs this: it names a scratch file, never
+            # what the receipt says.
+            print(f"could not open an upload: {exc}", flush=True)
+            return self._json({"error": "could not open that file. It may be damaged, "
+                                        "locked, or not the kind its name says"}, 422)
 
     def _from_sample(self, body: bytes) -> tuple[bytes, str]:
         try:
@@ -452,7 +456,7 @@ def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
-    # Render, Railway and Fly all hand the port over in $PORT.
+    # Hosts that run a process hand the port over in $PORT.
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     args = ap.parse_args(argv)
     serve(args.host, args.port)
