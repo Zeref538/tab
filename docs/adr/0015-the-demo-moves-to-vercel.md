@@ -24,15 +24,22 @@ same page with everything inside one file, so it loads nothing from outside.
 
 ## What was measured
 
-All on the free plan, in the Singapore region (`sin1`), on a private preview copy.
+All on the free plan, in the Singapore region (`sin1`), on the live address.
 
 | | Render | Vercel |
 |---|---:|---:|
-| photo read, server asleep | not measured | 6.2 s (n=1) |
-| photo read, server awake | not measured | 2.4 to 2.9 s (n=5) |
-| PDF read, server awake | not measured | 0.1 s (n=4) |
+| page opens after a quiet spell | 62 s (n=1) | 0.2 s (n=1) |
+| photo read, server awake | not measured | 4.1 to 4.2 s (n=10) |
+| photo in a real browser, page work included | not measured | 4.5 to 5.5 s (n=4) |
+| PDF read, server awake | not measured | 0.2 s (n=3) |
 
 These are small samples. They are enough to choose a host, not to promise a speed.
+
+The private preview copy read the same photo in 2.2 to 2.9 s. It ran on a newer
+processor (one core at 2.9 GHz with AVX-512) than production copies get (two at
+2.4 GHz without it). Giving the reader one thread in place of two changed nothing
+on a production copy: 4.0 s against 3.9 s (n=8 each). So time the live copy,
+not the preview.
 
 ## What had to change to fit
 
@@ -53,7 +60,7 @@ These are small samples. They are enough to choose a host, not to promise a spee
   It slows down a careless script. It would not stop a determined one.
 - **The free plan has a monthly allowance.** It is
   [4 hours of processor time](https://vercel.com/docs/plans/hobby) every 30 days.
-  At 2.5 seconds a photo that is about 5,700 photos, and fewer in practice,
+  At 4.4 seconds of it per photo that is about 3,200 photos, and fewer in practice,
   because waking up uses it too. Past it, the reader stops until the 30 days end.
 - An uploaded receipt still goes to a server. 0013 says what makes that
   acceptable, and all three points are kept: the page says it beside the upload
